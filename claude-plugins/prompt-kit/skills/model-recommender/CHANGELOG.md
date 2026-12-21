@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 - 2026-12-21
+
+### Added
+
+- Share placement, consequence and reassessment rules with Codex. Rank candidates from live inventory and omit unsupported effort.
+
+### Changed
+
+- Require verified Claude runtime bindings for selection. Keep profile-only recommendations explicitly unverified.
+
 ## 0.2.1 - 2026-09-09
 
 ### Fixed
