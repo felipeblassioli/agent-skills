@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-12-21
+
+### Added
+
+- Compare worker model recommendations with opt-in local Codex and Claude evidence by exact child ID. Report gaps separately.
+
 ## 0.3.0 - 2026-12-21
 
 ### Added

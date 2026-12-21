@@ -134,6 +134,13 @@ turns and tokens. That assumption is not verified: the result is a ceiling, not
 a measured saving. Revalidate the thresholds after a price change, a model
 release, or a change in how you work.
 
+## Observe worker models
+
+Enable [local worker observation](skills/model-recommender/references/observation.md)
+to compare recommended models with completed Codex requests and Claude child
+transcripts. This optional observer never rewrites calls or emits nudges.
+The existing Claude main-session nudge has its own independent switch.
+
 ## Evidence and provider scope
 
 The transcript analysis in [evidence.md](docs/evidence.md) motivated the policy.

@@ -49,6 +49,11 @@ catalogs, or infer access from documentation, a profile or a previous run.
 Run `python3 scripts/resolve.py` relative to this skill, passing JSON on stdin.
 Supply `runtime` (`codex` or `claude`), `tier`, `risk` and `models` (live rows
 with exact `id` and optional `efforts` array). See the adapter for other fields.
+For authorized worker recommendations, include the caller's exact skill name
+as `skill` in each resolver input. If an `observation` ticket is returned,
+follow [worker observation](references/observation.md) to bind the exact
+returned agent ID after dispatch. Never change the route to collect data.
+
 For a pinned model, check exact membership directly and skip automatic ranking.
 For pinned effort, check support on that model and never silently substitute.
 

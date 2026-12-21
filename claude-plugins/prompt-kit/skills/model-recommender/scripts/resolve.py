@@ -1,4 +1,4 @@
-"""Rank a single live selection surface. No network, dispatch or persistent state."""
+"""Rank a single live selection surface. Optional local observation at the CLI boundary."""
 import json
 import re
 import sys
@@ -91,6 +91,15 @@ def resolve(request):
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(resolve(json.load(sys.stdin))))
+        request = json.load(sys.stdin)
+        result = resolve(request)
     except (ValueError, TypeError, KeyError, AttributeError):
         sys.exit("Invalid routing input. Verify the runtime inventory and bindings.")
+    if "skill" in request:
+        try:
+            from observe import recommend
+            recommend(request, result)
+        except Exception:
+            # Observation must never change the routing decision.
+            pass
+    print(json.dumps(result))
