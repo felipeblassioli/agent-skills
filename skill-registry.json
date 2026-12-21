@@ -1,6 +1,15 @@
 {
   "$schema": "./skill-registry.schema.json",
   "skills": {
+    "model-recommender": {
+      "version": "0.3.0",
+      "author": "Felipe Blassioli",
+      "path": "../claude-plugins/prompt-kit/skills/model-recommender",
+      "scope": "global",
+      "targets": ["agents"],
+      "tags": ["model-routing", "codex", "claude"],
+      "description": "Recommend placement, model and effort against live runtime availability"
+    },
     "composition-patterns": {
       "version": "1.0.0",
       "author": "vercel",
