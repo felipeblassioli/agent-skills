@@ -138,7 +138,10 @@ release, or a change in how you work.
 
 Enable [local worker observation](skills/model-recommender/references/observation.md)
 to compare recommended models with completed Codex requests and Claude child
-transcripts. This optional observer never rewrites calls or emits nudges.
+transcripts. The default report shows ordinary usage by runtime. Label routing
+checks with `"observation_scope": "verification"` at resolution and inspect
+them with `python3 scripts/observe.py report --scope verification` from the
+model-recommender skill directory. This optional observer never rewrites calls or emits nudges.
 The existing Claude main-session nudge has its own independent switch.
 
 ## Evidence and provider scope

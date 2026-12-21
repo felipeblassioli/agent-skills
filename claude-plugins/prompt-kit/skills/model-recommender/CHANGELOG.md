@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 - 2026-12-21
+
+### Changed
+
+- Default reports to ordinary usage, with per-runtime totals. Separate routing checks and unclassified history. Use `--scope all` for the combined view.
+- Record the purpose at recommendation time for both Claude and Codex. Existing tickets without labels remain unclassified.
+
 ## 0.6.1 - 2026-12-21
 
 ### Fixed

@@ -26,6 +26,7 @@ class Observation(unittest.TestCase):
         self.root = Path(tmp.name)
         self.env = dict(os.environ, XDG_STATE_HOME=tmp.name, PROMPT_KIT_OBSERVE="1")
         self.env.pop("CODEX_THREAD_ID", None)
+        self.env.pop("PROMPT_KIT_OBSERVATION_SCOPE", None)
         self.cli("enable")
 
     def cli(self, *args, data=None, script="observe", check=True):
@@ -38,9 +39,9 @@ class Observation(unittest.TestCase):
             return p.returncode
         return json.loads(p.stdout) if p.stdout else None
 
-    def route(self, runtime="codex", skill="test-verifier"):
+    def route(self, runtime="codex", skill="test-verifier", **extra):
         data = dict(skill=skill, runtime=runtime, tier="recon", risk="bounded",
-                    models=[{"id": LUNA}], prompt="PRIVATE")
+                    models=[{"id": LUNA}], prompt="PRIVATE", **extra)
         if runtime == "claude":
             data.update(models=[{"id": "claude-a"}], profiles={"recon": {"id": "claude-a"}})
         return self.cli(script="resolve", data=data)
@@ -234,7 +235,44 @@ class Observation(unittest.TestCase):
                  agent_id="a", agent_transcript_path=str(child), model="parent"))
         self.cli("bind", ticket, "a")
         self.model("a", SOL)
-        self.assertEqual(self.cli("report")["matches"], 1)
+        self.assertEqual(self.cli("report")["recommendations"], 0)
+        self.assertEqual(self.cli("report", "--scope", "unclassified")["matches"], 1)
+
+    def test_scope_follows_recommendation_across_parallel_callbacks(self):
+        self.env["CODEX_THREAD_ID"] = "PRIVATE-parent"
+        events = []
+        for scope, codex_model, claude_model in [("usage", SOL, "claude-a"),
+                                                  ("verification", LUNA, "claude-b")]:
+            task = self.route(observation_scope=scope)["task_name"]
+            self.env["PROMPT_KIT_OBSERVATION_SCOPE"] = scope
+            prefix = self.route("claude", observation_scope="usage")["description_prefix"]
+            del self.env["PROMPT_KIT_OBSERVATION_SCOPE"]
+            events.extend([("codex", self.child(task, "code-" + scope, model=codex_model)),
+                           ("claude", self.claude_child(prefix, "chat-" + scope, claude_model))])
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            list(pool.map(lambda e: self.cli("hook", e[0], data=e[1]), reversed(events)))
+        usage = self.cli("report")
+        verification = self.cli("report", "--scope", "verification")
+        self.assertEqual(usage["scope_counts"], dict(usage=2, verification=2, unclassified=0))
+        for report, label, matching in [(usage, "usage", "claude"),
+                                         (verification, "verification", "codex")]:
+            self.assertEqual(report["scope"], label)
+            self.assertEqual({g["scope"] for g in report["groups"]}, {label})
+            self.assertEqual((report["recommendations"], report["comparable"], report["matches"]),
+                             (2, 2, 1))
+            self.assertEqual(report["by_runtime"][matching]["matches"], 1)
+        self.assertEqual(self.cli("report", "--scope", "all")["comparable"], 4)
+
+    def test_unknown_scope_and_retention(self):
+        self.env["PROMPT_KIT_OBSERVATION_SCOPE"] = "typo"
+        self.route()
+        self.assertEqual(self.cli("report")["recommendations"], 0)
+        self.assertEqual(self.cli("report", "--scope", "unclassified")["recommendations"], 1)
+        with patch.dict(os.environ, self.env), closing(observe.database()) as db, db:
+            db.execute("UPDATE routes SET created=0")
+        self.assertEqual(self.cli("report", "--scope", "all")["recommendations"], 0)
+        with patch.dict(os.environ, self.env), closing(observe.database()) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM route_scopes").fetchone(), (0,))
 
     def test_disabled_invalid_and_storage_failure(self):
         self.assertNotIn("observation", self.route(skill="unknown"))
