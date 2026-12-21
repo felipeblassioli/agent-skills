@@ -77,15 +77,22 @@ If the user gives no output paths, suggest:
    - Start from shared API clients, service modules, and direct HTTP call sites.
    - Use component-level call sites only to fill gaps in request or response
      usage.
-   - Use the `Read` tool to read `references/evidence-sources.md` before widening the search.
-   - For large codebases, use the `Task` tool (subagent `explore` or `generalPurpose`) to parallelize searching for API call sites.
+   - Read `references/evidence-sources.md` before widening the search.
+   - For large searches, split read-only recon by disjoint client or module.
+     Request file and line evidence for method, path, payload and gaps.
+     Keep schema inference and OpenAPI edits in the parent.
+     In Codex or Claude, consult `model-recommender` (Claude plugin
+     `prompt-kit:model-recommender`) before each authorized dispatch. Only
+     on `delegate`, use its recommended model and supported effort where
+     permitted. Preserve pins and required history. Without a resolved route,
+     stay inline. Assigned workers return evidence without re-delegating.
 3. **Normalize operations.**
    - Group evidence by `path + method`.
    - Extract path params, query params, headers, request bodies, auth hints, and
      response shapes that are actually visible in code.
 4. **Infer cautiously.**
    - Map observations into OpenAPI using `references/openapi-inference-rules.md`
-     (fetch using the `Read` tool).
+     (read before inference).
    - Mark uncertain fields as assumptions. Do not invent servers, auth schemes,
      enum values, or error models that are not evidenced.
    - Leave scalar types and formats generic or omitted unless runtime evidence,
@@ -94,7 +101,7 @@ If the user gives no output paths, suggest:
    - Produce the smallest useful spec that reflects observed behavior.
    - Prefer incomplete-but-traceable output over polished speculation.
 6. **Draft endpoint documents.**
-   - Use the `Read` tool to read `assets/endpoint-doc-template.md`.
+   - Read `assets/endpoint-doc-template.md`.
    - Generate one endpoint markdown document per normalized `method + path`.
    - Keep every section evidence-bound. If a field is not directly observed, mark
      it as `unknown` or as an explicit assumption instead of filling it from
@@ -105,11 +112,11 @@ If the user gives no output paths, suggest:
      success payload is large enough to help review and the structure is actually
      evidenced in code.
 7. **Write `discover.log.md`.**
-   - Use the `Read` tool to read `assets/discover-log-template.md`.
+   - Read `assets/discover-log-template.md`.
    - Every operation or schema claim must include evidence, confidence, and
      assumptions.
 8. **Run the drift protocol when a spec exists.**
-   - Use the `Read` tool to read `assets/drift-checklist.md`.
+   - Read `assets/drift-checklist.md`.
    - Record drift items as `observed`, `suspected`, or `resolved`.
 9. **Return an honest summary.**
    - Report what was inferred confidently, what remains ambiguous, and which

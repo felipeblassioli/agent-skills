@@ -113,9 +113,17 @@ Prefer:
 
 ### Phase 3. BMAD-Role Panel
 
-When one perspective is not enough, launch focused readonly subagents using the
-installed BMAD role files plus matching customization files as briefing
-material.
+When one perspective is insufficient, scope each read-only role to one
+question. Use recon for locating installed rules and deliberation for
+conflicting policies or placement decisions. Supply only the matching role
+and customization files, and request cited findings and uncertainties.
+The parent reconciles disagreements and writes the report.
+
+In Codex or Claude, consult `model-recommender` (Claude plugin
+`prompt-kit:model-recommender`) before each authorized dispatch. Only
+on `delegate`, use its recommended model and supported effort where
+permitted. Preserve pins and required history. Without a resolved route,
+stay inline. Assigned workers return evidence without re-delegating.
 
 Default panel:
 

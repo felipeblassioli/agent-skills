@@ -2,6 +2,12 @@
 
 All notable changes to `bmad-specialist` should be recorded here.
 
+## 1.2.0 - 2026-12-21
+
+### Changed
+
+- Route each BMAD role question independently through model-recommender before parent reconciliation.
+
 ## 1.1.0 - 2026-03-22
 
 ### Changed

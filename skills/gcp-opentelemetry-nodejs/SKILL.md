@@ -34,7 +34,15 @@ Apply this skill when ANY of the following are true:
 
 ## Procedure
 
-1. **Discover existing telemetry (Cheap-Agent-First):** Before applying new telemetry, use the `explore` subagent (`model: fast`) to locate existing `console.log` statements, HTTP routers (like Express/Hono), or partial OpenTelemetry setups in the codebase.
+1. **Discover existing telemetry.** For broad inventories, scope read-only
+   recon to logging calls, HTTP routers and existing OpenTelemetry setup.
+   Request file and line evidence. Keep instrumentation design and changes
+   in the parent under the confirmation policy below.
+   In Codex or Claude, consult `model-recommender` (Claude plugin
+   `prompt-kit:model-recommender`) before each authorized dispatch. Only
+   on `delegate`, use its recommended model and supported effort where
+   permitted. Preserve pins and required history. Without a resolved route,
+   stay inline. Assigned workers return evidence without re-delegating.
 2. **Identify the task type.** Determine which part of the observability stack needs to be implemented or fixed (e.g., traces, logging, error reporting).
 3. **Route to the right reference.** Use the routing table above.
    Read only the reference file(s) needed — do not load all.

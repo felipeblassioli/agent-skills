@@ -7,10 +7,6 @@ description: >-
   modifies production code, the user asks to run tests or check coverage, or
   the gh-pr-creator skill needs "Validação executada" data.
 license: MIT
-compatibility:
-  - jq installed (used by helper scripts for JSON parsing)
-  - Node.js and npm (functions/ project)
-  - Docker (required only for integration tier — gracefully skipped if unavailable)
 metadata:
   domain: testing
   framework: jest
@@ -21,6 +17,12 @@ metadata:
 
 Reference: `docs/ADR/ADR-0002-multi-tier-testing-and-coverage-merging.md`
 
+## Prerequisites
+
+- jq installed (used by helper scripts for JSON parsing)
+- Node.js and npm (functions/ project)
+- Docker (required only for integration tier — gracefully skipped if unavailable)
+
 ## When to use this skill
 
 - After modifying production source files in `functions/`
@@ -29,13 +31,23 @@ Reference: `docs/ADR/ADR-0002-multi-tier-testing-and-coverage-merging.md`
 - Before creating a commit or PR, to confirm nothing is broken
 - When explicitly invoked via `/test-verifier`
 
-## Delegate to the `test-verifier` subagent when sensible
+## Delegate independent checks
 
-A companion subagent exists at `.cursor/agents/test-verifier.md`. It runs in an
-isolated context and returns a structured verification report — keeping verbose
-Jest output out of the main conversation.
+In Codex or Claude, consult `model-recommender` (Claude plugin
+`prompt-kit:model-recommender`) before each authorized dispatch. Only
+on `delegate`, use its recommended model and supported effort where
+permitted. Preserve pins and required history. Without a resolved route,
+stay inline. Assigned workers return evidence without re-delegating.
 
-**Delegate** (use the subagent) when:
+Treat prescribed, isolated checks as recon. Give each worker its working
+directory, command, tier and separate output paths. Return exit status,
+failures, skips and coverage gaps. Keep tier selection, failure diagnosis
+and the final verdict in the parent. Reassess shared state or external
+effects before dispatch. Serialize checks that share fixtures or outputs.
+Use `.cursor/agents/test-verifier.md` in Cursor if installed, otherwise a
+shell-capable worker.
+
+**Consider delegation** when:
 - Running a full tier or multiple tiers (output exceeds ~50 lines)
 - Running `coverage:all` (long-running: minutes, very verbose)
 - The parent is mid-task and needs results without losing working context
@@ -51,7 +63,7 @@ Jest output out of the main conversation.
 Pass the subagent enough context to work independently:
 
 ```
-/test-verifier Verify changes to rules.service.js and alert.service.js.
+Verify changes to rules.service.js and alert.service.js.
 Run unit and functional tiers with coverage on unit.
 Working directory: functions/
 ```

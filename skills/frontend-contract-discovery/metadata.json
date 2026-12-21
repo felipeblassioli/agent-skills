@@ -1,6 +1,6 @@
 {
-  "version": "0.2.2",
+  "version": "0.3.0",
   "author": "felipeblassioli",
-  "date": "2026-05-05",
+  "date": "2026-12-21",
   "abstract": "Use when the user wants to infer API behavior from frontend code instead of reviewing a backend-owned source of truth. Finds the HTTP contracts a React frontend consumes, drafts an evidence-backed OpenAPI spec, and records traceable findings in discover.log.md."
 }
