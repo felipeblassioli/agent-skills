@@ -1,6 +1,7 @@
 """Local, opt-in worker observation. Hook commands never emit instructions."""
 import argparse
 import collections
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -146,15 +147,17 @@ def observe(runtime, event):
     worker = worker_id(event["agent_id"])
     # Preserve pre-binding evidence for Claude and legacy manual tickets.
     now = int(time.time())
-    with database() as db:
+    with closing(database()) as db, db:
         bound = db.execute("SELECT 1 FROM routes WHERE runtime=? AND worker=?",
                            (runtime, worker)).fetchone()
         if not bound and runtime == "codex":
             ticket = child_ticket(event)
             if ticket:
+                # Another first callback may have claimed this ticket for the same worker.
                 bound = db.execute("""UPDATE OR IGNORE routes SET worker=?
-                                      WHERE runtime='codex' AND ticket=? AND worker IS NULL""",
-                                   (worker, ticket)).rowcount
+                                      WHERE runtime='codex' AND ticket=?
+                                      AND (worker IS NULL OR worker=?)""",
+                                   (worker, ticket, worker)).rowcount
         if not bound:
             # Only legacy/manual tickets (12 random bytes) need early evidence.
             pending = db.execute("""SELECT 1 FROM routes WHERE runtime=? AND

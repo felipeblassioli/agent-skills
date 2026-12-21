@@ -1,4 +1,4 @@
-"""Black-box tests in isolated local state, including real stdin hook boundaries."""
+"""Observer tests in isolated local state, including real stdin hook boundaries."""
 import concurrent.futures
 import json
 import os
@@ -6,9 +6,14 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import observe
+
 LUNA = "gpt-6-luna"
 SOL = "gpt-6.2-sol"
 
@@ -67,6 +72,34 @@ class Observation(unittest.TestCase):
         data = next(self.root.rglob("*.sqlite3")).read_bytes()
         for private in ("PRIVATE-parent", "alpha", first, second):
             self.assertNotIn(private.encode(), data)
+
+    def test_concurrent_first_callbacks_preserve_both_models(self):
+        self.env["CODEX_THREAD_ID"] = "PRIVATE-parent"
+        task = self.route()["task_name"]
+        event = self.child(task, "worker")
+        barrier = threading.Barrier(2, timeout=10)
+        read_ticket = observe.child_ticket
+
+        def synchronize(event):
+            ticket = read_ticket(event)
+            # Both connections must see an unbound worker before either UPDATE.
+            barrier.wait()
+            return ticket
+
+        with patch.dict(os.environ, self.env), patch.object(observe, "child_ticket", synchronize):
+            with concurrent.futures.ThreadPoolExecutor(2) as pool:
+                jobs = [pool.submit(observe.observe, "codex", dict(event, model=model))
+                        for model in (LUNA, SOL)]
+                for job in jobs:
+                    job.result()
+
+        report = self.cli("report")
+        self.assertEqual(report["recommendations"], 1)
+        group, = report["groups"]
+        self.assertEqual(group["outcome"], "multiple")
+        self.assertEqual(group["observed"], sorted([LUNA, SOL]))
+        self.assertEqual(group["workers"], 1)
+        self.assertEqual((report["matches"], report["comparable"]), (0, 0))
 
     def test_unrelated_or_missing_metadata_never_binds_by_order(self):
         self.env["CODEX_THREAD_ID"] = "parent"

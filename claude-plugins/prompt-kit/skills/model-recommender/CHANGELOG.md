@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 - 2026-12-21
+
+### Fixed
+
+- Preserve both model IDs when the first two callbacks for one Codex worker race. Report the worker once as `multiple` and exclude it from the match rate.
+
 ## 0.5.0 - 2026-12-21
 
 ### Added
