@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "felipeblassioli",
-  "date": "2026-03-09",
+  "date": "2026-12-21",
   "abstract": "Set up and use Google Cloud Error Reporting in Node.js applications. Covers automatic capture on Cloud Run / Cloud Run functions, the @google-cloud/error-reporting client library (configuration + middleware), and Cloud Logging log-entry formatting rules for Error Reporting ingestion."
 }
