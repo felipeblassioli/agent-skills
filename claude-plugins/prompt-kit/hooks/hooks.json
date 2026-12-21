@@ -1,5 +1,5 @@
 {
-  "description": "prompt-kit hooks — SessionStart: warns if the shared routing source ~/.claude/model-profiles.md is missing, unparseable, or inconsistent. UserPromptSubmit: once per session, asks Claude to suggest /model sonnet when an Opus/Fable main session is only executing (never switches the model). Both silent otherwise.",
+  "description": "prompt-kit hooks — SessionStart: warns if the shared routing source ~/.claude/model-profiles.md is missing, unparseable, or inconsistent. UserPromptSubmit: once per session, asks Claude to suggest /model sonnet when an Opus/Fable main session is only executing (never switches the model). Both silent otherwise. SubagentStop silently records child models for opt-in local routing observation.",
   "hooks": {
     "SessionStart": [
       {
@@ -19,6 +19,17 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/model-nudge.py\"",
             "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/skills/model-recommender/scripts/observe.py\" hook claude",
+            "timeout": 10
           }
         ]
       }

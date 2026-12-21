@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "prompt-kit",
   "displayName": "prompt-kit",
-  "version": "0.5.0",
+  "version": "0.7.2",
   "description": "Experimental model routing shared with Codex, plus Claude prompt authoring, review and profile checks. Recommendations use runtime evidence. Quality and savings remain unverified.",
   "author": {
     "name": "Felipe Blassioli",

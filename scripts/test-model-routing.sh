@@ -36,3 +36,4 @@ for runtime in codex claude; do
 done
 python3 "$router/evals/test_resolve.py"
 echo "Verified installed router and ${#consumers[@]} consumers"
+python3 "$router/evals/test_observe.py"

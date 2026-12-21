@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.2 - 2026-12-21
+
+### Fixed
+
+- Retain the first model when a legacy worker binding commits during a callback. A later switch now reports `multiple` and stays out of the match rate.
+
+## 0.5.1 - 2026-12-21
+
+### Fixed
+
+- Preserve both model IDs when the first two callbacks for one Codex worker race. Report the worker once as `multiple` and exclude it from the match rate.
+
+## 0.5.0 - 2026-12-21
+
+### Added
+
+- Automatically match parallel Codex workers by parent thread and unique task name. Verify the child ID against completed request evidence.
+
+## 0.4.0 - 2026-12-21
+
+### Added
+
+- Compare worker model recommendations with opt-in local Codex and Claude evidence by exact child ID. Report gaps separately.
+
 ## 0.3.0 - 2026-12-21
 
 ### Added
