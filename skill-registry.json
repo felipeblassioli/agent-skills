@@ -60,12 +60,13 @@
       "description": "Dispatcher skill mapping Node.js/TypeScript backend security questions to OWASP Top 10 (2021) categories and library-specific references (express, mysql2, auth, SSRF). Use for backend security review, parameterizing mysql2 queries, hardening Express middleware. Do NOT use for React/frontend XSS, ORM specifics (Prisma/Knex), or cloud/K8s posture."
     },
     "frontend-contract-discovery": {
-      "version": "0.2.2",
+      "version": "0.3.0",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
         "cursor",
-        "agents"
+        "agents",
+        "claude"
       ],
       "tags": [
         "react",
@@ -319,11 +320,13 @@
       "description": "Guide writing, configuring, testing, and migrating Firebase Cloud Functions for Node.js (JavaScript/TypeScript). Distinguish v1 (deprecated) from v2 functions by import path. Use when writing a new Cloud Function, adding a trigger (HTTP, PubSub, Firestore), configuring environment or secrets, testing functions locally or with firebase-functions-test, or migrating v1 functions to v2. Do NOT use for client-side Firebase SDK integration, GCP services unrelated to Cloud Functions, or test-tier selection methodology (see tdd-classicist). ---"
     },
     "gcloud-logging": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
-        "cursor"
+        "cursor",
+        "agents",
+        "claude"
       ],
       "tags": [
         "gcp",
@@ -334,12 +337,13 @@
       "description": "Query and extract Google Cloud Logging entries using the Logging query language DSL and gcloud CLI. Covers Cloud Run, Firebase Functions (1st gen), GKE, Compute Engine, and other GCP resource types. Use when the user asks to read logs, debug Cloud Run errors, tail Firebase Functions output, build Logging filters, parse log entries, or investigate GCP service behavior via logs."
     },
     "gcp-error-reporting-nodejs": {
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
         "cursor",
-        "agents"
+        "agents",
+        "claude"
       ],
       "tags": [
         "gcp",
@@ -352,12 +356,13 @@
       "description": "Set up and use Google Cloud Error Reporting in Node.js applications. Covers automatic capture on Cloud Run / Cloud Run functions, the @google-cloud/error-reporting client library (configuration + middleware), and Cloud Logging log-entry formatting rules for Error Reporting ingestion."
     },
     "gcp-opentelemetry-nodejs": {
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
         "cursor",
-        "agents"
+        "agents",
+        "claude"
       ],
       "tags": [
         "gcp",
@@ -385,11 +390,13 @@
       "description": "Create and update GitHub pull requests using gh CLI for repositories that use a `.github/pull_request_template.md` with comment markers. PRs are written in Brazilian Portuguese and use `.work/` staging files for the body."
     },
     "test-verifier": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
-        "cursor"
+        "cursor",
+        "agents",
+        "claude"
       ],
       "tags": [
         "testing",
@@ -497,12 +504,13 @@
       "description": "Build and review server-side HTMX applications with Hono using HTML fragment responses, typed HTMX attributes, and production-safe server patterns."
     },
     "bmad-specialist": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
         "cursor",
-        "agents"
+        "agents",
+        "claude"
       ],
       "tags": [
         "bmad",
@@ -564,12 +572,13 @@
       "description": "Keep a PR merge-ready by triaging comments (including Bugbot), resolving clear merge conflicts, and fixing CI in a loop until the branch is mergeable. Invoke explicitly when the user wants a PR babysat."
     },
     "backend-contract-reconciliation": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
         "cursor",
-        "agents"
+        "agents",
+        "claude"
       ],
       "tags": [
         "backend",
