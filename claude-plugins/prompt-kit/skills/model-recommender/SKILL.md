@@ -52,15 +52,20 @@ with exact `id` and optional `efforts` array). See the adapter for other fields.
 For authorized worker recommendations, include the caller's exact skill name
 as `skill` in each resolver input. Run the resolver once per worker in the
 dispatching session. In Codex, pass each returned `task_name` verbatim to
-its own `spawn_agent` call. The hook correlates IDs automatically. Never
-run `bind` for these tasks. If the resolver instead returns `observation`,
-see [worker observation](references/observation.md) for legacy or Claude
-handling. Never change model choice or permissions to collect data.
+its own `spawn_agent` call. In Claude, when `description_prefix` is returned,
+start that Agent call's `description` with the exact prefix, a space and the
+usual description. Keep it out of the worker prompt. Use each prefix once,
+even in parallel. Both hooks correlate IDs automatically. Never run `bind`
+for these routes. Only a legacy `observation` field requires
+[manual binding](references/observation.md). Never change model choice or permissions to collect data.
 
 For a pinned model, check exact membership directly and skip automatic ranking.
 For pinned effort, check support on that model and never silently substitute.
 
-The result gives the required tier and a candidate. If effort is absent, omit
+Decide placement before calling the resolver. You supply the `delegate`
+verdict. The resolver returns `status: candidate` for a resolved model and
+never returns `delegate`. For an authorized delegation with that verdict,
+use the candidate subject to the active adapter. If effort is absent, omit
 the parameter and report unsupported or unverified as appropriate. On missing
 evidence, invalid input or no suitable candidate, report unresolved and name
 the missing check. Never equate a higher effort with a higher capability tier.

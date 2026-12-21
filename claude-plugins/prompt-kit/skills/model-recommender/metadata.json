@@ -1,5 +1,5 @@
 {
-  "version": "0.5.2",
+  "version": "0.6.1",
   "author": "Felipe Blassioli",
   "date": "2026-12-21",
   "abstract": "Recommend placement, tier and effort using live Codex or Claude Code model availability, with a shared consequence floor and separate runtime checks.",

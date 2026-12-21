@@ -84,6 +84,36 @@ def child_ticket(event):
     return None
 
 
+def claude_ticket(event):
+    # Claude Code 2.1.348 saves Agent.description beside the child transcript.
+    # Only accept the runtime's child path and matching session/worker header.
+    path = Path(event.get("agent_transcript_path") or "").expanduser()
+    session = event.get("session_id")
+    agent = event["agent_id"]
+    if (not session or path.parent.parent.name != session or
+            path.parent.name != "subagents" or path.name != f"agent-{agent}.jsonl"):
+        return None
+    meta = path.with_suffix(".meta.json")
+    if any(f.is_symlink() or not f.is_file() for f in (path, meta)):
+        return None
+    try:
+        with path.open("rb") as stream, meta.open("rb") as sidecar:
+            header = json.loads(stream.readline(1024 * 1024))
+            info = json.loads(sidecar.read(1024 * 1024))
+    except (OSError, ValueError):
+        return None
+    if (not isinstance(header, dict) or header.get("sessionId") != session or
+            header.get("agentId") != agent or header.get("isSidechain") is not True or
+            not isinstance(info, dict)):
+        return None
+    description = info.get("description")
+    if isinstance(description, str):
+        prefix = description.partition(" ")[0]
+        if re.fullmatch(r"route_[0-9a-f]{24}", prefix):
+            return hashlib.sha256(prefix.encode()).hexdigest()
+    return None
+
+
 def recommend(request, result):
     skill = request.get("skill")
     if not enabled() or skill not in SKILLS or "model" not in result:
@@ -91,21 +121,26 @@ def recommend(request, result):
     token = secrets.token_hex(12)
     parent = os.getenv("CODEX_THREAD_ID") if request["runtime"] == "codex" else None
     task = "route_" + token
-    ticket = codex_ticket(parent, task) if parent else token
-    with database() as db:
+    if request["runtime"] == "claude":
+        ticket = hashlib.sha256(task.encode()).hexdigest()
+        field = "description_prefix"
+    elif parent:
+        ticket = codex_ticket(parent, task)
+        field = "task_name"
+    else:
+        ticket = token
+        field = "observation"
+    with closing(database()) as db, db:
         db.execute("INSERT INTO routes VALUES(?,?,?,?,?,?,NULL)",
                    (ticket, int(time.time()), request["runtime"], skill,
                     result["tier"], result["model"]))
-    if parent:
-        result["task_name"] = task
-    else:
-        result["observation"] = ticket
+    result[field] = token if field == "observation" else task
 
 
 def bind(ticket, agent):
     worker = worker_id(agent)
-    with database() as db:
-        updated = db.execute("""UPDATE routes SET worker=? WHERE ticket=?
+    with closing(database()) as db, db:
+        updated = db.execute("""UPDATE routes SET worker=? WHERE ticket=? AND length(ticket)=24
                                 AND (worker IS NULL OR worker=?)""",
                              (worker, ticket, worker))
         if updated.rowcount != 1:
@@ -150,14 +185,16 @@ def observe(runtime, event):
     with closing(database()) as db, db:
         bound = db.execute("SELECT 1 FROM routes WHERE runtime=? AND worker=?",
                            (runtime, worker)).fetchone()
-        if not bound and runtime == "codex":
-            ticket = child_ticket(event)
+        if not bound:
+            ticket = child_ticket(event) if runtime == "codex" else claude_ticket(event)
             if ticket:
+                # Finish transcript I/O before taking the SQLite write lock.
+                models = list(models)
                 # Another first callback may have claimed this ticket for the same worker.
                 bound = db.execute("""UPDATE OR IGNORE routes SET worker=?
-                                      WHERE runtime='codex' AND ticket=?
+                                      WHERE runtime=? AND ticket=?
                                       AND (worker IS NULL OR worker=?)""",
-                                   (worker, ticket, worker)).rowcount
+                                   (worker, runtime, ticket, worker)).rowcount
         if not bound:
             # A legacy bind can commit after the first lookup. Check both
             # sides of that transition in one SQLite snapshot.
@@ -174,7 +211,7 @@ def observe(runtime, event):
 
 def report(days):
     counts = collections.Counter()
-    with database() as db:
+    with closing(database()) as db, db:
         rows = db.execute("""SELECT r.runtime, skill, tier, recommended, r.worker,
             GROUP_CONCAT(e.model) FROM routes r LEFT JOIN evidence e
             ON r.runtime=e.runtime AND r.worker=e.worker AND e.seen>=r.created

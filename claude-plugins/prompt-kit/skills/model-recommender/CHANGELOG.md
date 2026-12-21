@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.1 - 2026-12-21
+
+### Fixed
+
+- Distinguish the caller's delegation decision from a successful resolver result (`candidate`) so authorized dispatches proceed.
+
+## 0.6.0 - 2026-12-21
+
+### Added
+
+- Link Claude recommendations to workers automatically through a single-use Agent description prefix at SubagentStop. Keep manual binding for legacy tickets.
+
 ## 0.5.2 - 2026-12-21
 
 ### Fixed
