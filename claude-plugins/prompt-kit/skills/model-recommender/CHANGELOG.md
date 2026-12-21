@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 - 2026-12-21
+
+### Added
+
+- Automatically match parallel Codex workers by parent thread and unique task name. Verify the child ID against completed request evidence.
+
 ## 0.4.0 - 2026-12-21
 
 ### Added

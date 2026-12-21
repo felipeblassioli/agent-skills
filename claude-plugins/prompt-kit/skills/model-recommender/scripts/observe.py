@@ -55,16 +55,50 @@ def database():
     return db
 
 
+def codex_ticket(parent, task):
+    return hashlib.sha256(f"{parent}\0{task}".encode()).hexdigest()
+
+
+def child_ticket(event):
+    # Codex CLI 0.177.4 returns a task path to the caller. The child's
+    # session_meta header connects that path to the ID on PostModelRequest.
+    path = Path(event.get("transcript_path") or "")
+    if path.suffix != ".jsonl" or path.is_symlink() or not path.is_file():
+        return None
+    with path.open("rb") as stream:
+        line = stream.readline(1024 * 1024)
+    try:
+        record = json.loads(line)
+    except ValueError:
+        return None
+    if not isinstance(record, dict) or record.get("type") != "session_meta":
+        return None
+    meta = record.get("payload")
+    if not isinstance(meta, dict) or meta.get("id") != event["agent_id"]:
+        return None
+    parent = meta.get("parent_thread_id")
+    task = str(meta.get("agent_path", "")).split("/")[-1]
+    if parent and re.fullmatch(r"route_[0-9a-f]{24}", task):
+        return codex_ticket(parent, task)
+    return None
+
+
 def recommend(request, result):
     skill = request.get("skill")
     if not enabled() or skill not in SKILLS or "model" not in result:
         return
-    ticket = secrets.token_hex(12)
+    token = secrets.token_hex(12)
+    parent = os.getenv("CODEX_THREAD_ID") if request["runtime"] == "codex" else None
+    task = "route_" + token
+    ticket = codex_ticket(parent, task) if parent else token
     with database() as db:
         db.execute("INSERT INTO routes VALUES(?,?,?,?,?,?,NULL)",
                    (ticket, int(time.time()), request["runtime"], skill,
                     result["tier"], result["model"]))
-    result["observation"] = ticket
+    if parent:
+        result["task_name"] = task
+    else:
+        result["observation"] = ticket
 
 
 def bind(ticket, agent):
@@ -110,14 +144,24 @@ def observe(runtime, event):
     if not event.get("agent_id"):
         return
     worker = worker_id(event["agent_id"])
-    # A fast worker may finish before its caller can bind the returned ID.
+    # Preserve pre-binding evidence for Claude and legacy manual tickets.
     now = int(time.time())
     with database() as db:
-        relevant = db.execute("""SELECT 1 FROM routes WHERE runtime=? AND
-            (worker=? OR (worker IS NULL AND created>=?)) LIMIT 1""",
-                              (runtime, worker, now - DAY)).fetchone()
-        if not relevant:
-            return
+        bound = db.execute("SELECT 1 FROM routes WHERE runtime=? AND worker=?",
+                           (runtime, worker)).fetchone()
+        if not bound and runtime == "codex":
+            ticket = child_ticket(event)
+            if ticket:
+                bound = db.execute("""UPDATE OR IGNORE routes SET worker=?
+                                      WHERE runtime='codex' AND ticket=? AND worker IS NULL""",
+                                   (worker, ticket)).rowcount
+        if not bound:
+            # Only legacy/manual tickets (12 random bytes) need early evidence.
+            pending = db.execute("""SELECT 1 FROM routes WHERE runtime=? AND
+                worker IS NULL AND length(ticket)=24 AND created>=? LIMIT 1""",
+                                 (runtime, now - DAY)).fetchone()
+            if not pending:
+                return
         names = {m for m in models if isinstance(m, str) and
                  re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}", m)}
         db.executemany("INSERT OR IGNORE INTO evidence VALUES(?,?,?,?)",

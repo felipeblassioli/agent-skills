@@ -19,6 +19,7 @@ class Observation(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.env = dict(os.environ, XDG_STATE_HOME=tmp.name, PROMPT_KIT_OBSERVE="1")
+        self.env.pop("CODEX_THREAD_ID", None)
         self.cli("enable")
 
     def cli(self, *args, data=None, script="observe", check=True):
@@ -41,6 +42,43 @@ class Observation(unittest.TestCase):
     def model(self, worker, model=LUNA, status="completed"):
         self.cli("hook", "codex", data=dict(hook_event_name="PostModelRequest",
                  agent_id=worker, model=model, status=status, error="PRIVATE"))
+
+    def child(self, task, agent, parent="PRIVATE-parent", model=LUNA):
+        path = self.root / (agent + ".jsonl")
+        meta = dict(id=agent, parent_thread_id=parent, agent_path="/root/" + task)
+        path.write_text(json.dumps(dict(type="session_meta", payload=meta)) + "\n")
+        return dict(hook_event_name="PostModelRequest", agent_id=agent, model=model,
+                    status="completed", transcript_path=str(path))
+
+    def test_parallel_codex_workers_bind_without_caller_ids(self):
+        self.env["CODEX_THREAD_ID"] = "PRIVATE-parent"
+        first = self.route()["task_name"]
+        second = self.route(skill="gcloud-logging")["task_name"]
+        self.assertNotEqual(first, second)
+        a = self.child(first, "alpha")
+        b = self.child(second, "beta", model=SOL)
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            list(pool.map(lambda e: self.cli("hook", "codex", data=e), [b, a, b, a]))
+        self.cli("hook", "codex", data=self.child(first, "other", model=SOL))
+        report = self.cli("report")
+        self.assertEqual((report["matches"], report["comparable"]), (1, 2))
+        self.assertEqual([(g["skill"], g["observed"]) for g in report["groups"]],
+                         [("gcloud-logging", [SOL]), ("test-verifier", [LUNA])])
+        data = next(self.root.rglob("*.sqlite3")).read_bytes()
+        for private in ("PRIVATE-parent", "alpha", first, second):
+            self.assertNotIn(private.encode(), data)
+
+    def test_unrelated_or_missing_metadata_never_binds_by_order(self):
+        self.env["CODEX_THREAD_ID"] = "parent"
+        task = self.route()["task_name"]
+        self.cli("hook", "codex", data=self.child(task, "wrong-parent"))
+        event = self.child(task, "worker", "parent")
+        self.cli("hook", "codex", data=dict(event, agent_id="wrong-child"))
+        self.cli("hook", "codex", data=dict(event, transcript_path=None))
+        self.cli("hook", "codex", data=dict(event, status="failed"))
+        self.assertEqual(self.cli("report")["groups"][0]["outcome"], "unbound")
+        self.cli("hook", "codex", data=event)
+        self.assertEqual(self.cli("report")["matches"], 1)
 
     def test_out_of_order_parallel_and_duplicate_events(self):
         first = self.route()["observation"]
