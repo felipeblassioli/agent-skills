@@ -113,6 +113,29 @@ class Observation(unittest.TestCase):
         self.cli("hook", "codex", data=event)
         self.assertEqual(self.cli("report")["matches"], 1)
 
+    def test_legacy_bind_between_lookups_preserves_first_model(self):
+        ticket = self.route()["observation"]
+        event = dict(hook_event_name="PostModelRequest", agent_id="worker",
+                     status="completed", model=SOL)
+        read_ticket = observe.child_ticket
+
+        def bind_during_lookup(event):
+            # Commit on a separate connection after the initial worker lookup
+            # but before the observer decides whether to retain early evidence.
+            self.cli("bind", ticket, event["agent_id"])
+            return read_ticket(event)
+
+        with patch.dict(os.environ, self.env), patch.object(observe, "child_ticket", bind_during_lookup):
+            observe.observe("codex", event)
+        self.model("worker", LUNA)
+
+        report = self.cli("report")
+        group, = report["groups"]
+        self.assertEqual(group["outcome"], "multiple")
+        self.assertEqual(group["observed"], sorted([SOL, LUNA]))
+        self.assertEqual(group["workers"], 1)
+        self.assertEqual((report["matches"], report["comparable"]), (0, 0))
+
     def test_out_of_order_parallel_and_duplicate_events(self):
         first = self.route()["observation"]
         second = self.route(skill="gcloud-logging")["observation"]

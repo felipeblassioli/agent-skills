@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 - 2026-12-21
+
+### Fixed
+
+- Retain the first model when a legacy worker binding commits during a callback. A later switch now reports `multiple` and stays out of the match rate.
+
 ## 0.5.1 - 2026-12-21
 
 ### Fixed

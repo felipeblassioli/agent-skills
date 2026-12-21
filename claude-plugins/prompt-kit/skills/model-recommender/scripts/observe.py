@@ -159,11 +159,12 @@ def observe(runtime, event):
                                       AND (worker IS NULL OR worker=?)""",
                                    (worker, ticket, worker)).rowcount
         if not bound:
-            # Only legacy/manual tickets (12 random bytes) need early evidence.
-            pending = db.execute("""SELECT 1 FROM routes WHERE runtime=? AND
-                worker IS NULL AND length(ticket)=24 AND created>=? LIMIT 1""",
-                                 (runtime, now - DAY)).fetchone()
-            if not pending:
+            # A legacy bind can commit after the first lookup. Check both
+            # sides of that transition in one SQLite snapshot.
+            eligible = db.execute("""SELECT 1 FROM routes WHERE runtime=? AND
+                (worker=? OR (worker IS NULL AND length(ticket)=24 AND created>=?))
+                LIMIT 1""", (runtime, worker, now - DAY)).fetchone()
+            if not eligible:
                 return
         names = {m for m in models if isinstance(m, str) and
                  re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}", m)}
