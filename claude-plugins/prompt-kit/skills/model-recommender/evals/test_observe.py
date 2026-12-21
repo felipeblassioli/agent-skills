@@ -1,5 +1,6 @@
 """Observer tests in isolated local state, including real stdin hook boundaries."""
 import concurrent.futures
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -171,8 +172,60 @@ class Observation(unittest.TestCase):
         self.assertEqual({g["outcome"] for g in report["groups"]},
                          {"multiple", "unbound", "unobserved"})
 
+    def claude_child(self, prefix, agent, model="claude-a"):
+        child = self.root / "session/subagents" / f"agent-{agent}.jsonl"
+        child.parent.mkdir(parents=True, exist_ok=True)
+        child.with_suffix(".meta.json").write_text(json.dumps(
+            dict(description=prefix + " PRIVATE", model="definition")))
+        child.write_text(json.dumps(dict(type="user", agentId=agent, sessionId="session",
+                                         isSidechain=True, message={"content": "PRIVATE"})) +
+                         "\n" + json.dumps(dict(type="assistant", agentId=agent,
+                                                message=dict(model=model))))
+        return dict(hook_event_name="SubagentStop", session_id="session", agent_id=agent,
+                    agent_transcript_path=str(child), model="parent")
+
+    def test_parallel_claude_workers_without_bind(self):
+        a = self.route("claude")
+        self.assertNotIn("observation", a)
+        first = a["description_prefix"]
+        second = self.route("claude", "gcloud-logging")["description_prefix"]
+        self.assertNotEqual(first, second)
+        one = self.claude_child(first, "alpha")
+        two = self.claude_child(second, "beta", "claude-b")
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            list(pool.map(lambda e: self.cli("hook", "claude", data=e), [two, one, two, one]))
+        self.cli("hook", "claude", data=self.claude_child(first, "other", "claude-b"))
+        report = self.cli("report")
+        self.assertEqual((report["matches"], report["comparable"]), (1, 2))
+        self.assertEqual([(g["skill"], g["observed"]) for g in report["groups"]],
+                         [("gcloud-logging", ["claude-b"]), ("test-verifier", ["claude-a"])])
+        data = next(self.root.rglob("*.sqlite3")).read_bytes()
+        for private in ("PRIVATE", "alpha", first, second):
+            self.assertNotIn(private.encode(), data)
+
+    def test_claude_invalid_identity_or_sidecar_leaves_gap(self):
+        prefix = self.route("claude")["description_prefix"]
+        event = self.claude_child(prefix, "alpha")
+        self.cli("hook", "claude", data=dict(event, session_id="other"))
+        self.cli("hook", "claude", data=dict(event, agent_id="beta"))
+        child = Path(event["agent_transcript_path"])
+        meta = child.with_suffix(".meta.json")
+        meta.unlink()
+        self.cli("hook", "claude", data=event)
+        meta.write_text("bad")
+        self.cli("hook", "claude", data=event)
+        self.cli("hook", "claude", data=self.claude_child("text " + prefix, "beta"))
+        child.write_text(child.read_text().replace("alpha", "other"))
+        meta.write_text(json.dumps(dict(description=prefix)))
+        self.cli("hook", "claude", data=event)
+        self.assertEqual(self.cli("report")["groups"][0]["outcome"], "unbound")
+
     def test_claude_child_only(self):
-        ticket = self.route("claude")["observation"]
+        # An in-flight recommendation from before automatic correlation.
+        ticket = "a" * 24
+        with patch.dict(os.environ, self.env), closing(observe.database()) as db, db:
+            db.execute("INSERT INTO routes VALUES(?,strftime('%s','now'),'claude',"
+                       "'test-verifier','recon','claude-a',NULL)", (ticket,))
         child = self.root / "child.jsonl"
         child.write_text("bad line\n" + "\n".join(json.dumps(dict(type="assistant",
             agentId=agent, message=dict(model=model))) for agent, model in

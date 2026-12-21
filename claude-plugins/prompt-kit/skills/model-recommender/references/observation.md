@@ -19,7 +19,21 @@ and task, and the child ID equals the hook agent ID. This uses the Codex
 0.177.4 rollout format. Recheck after CLI changes. Missing metadata leaves
 a gap. Repeated events cannot transfer the ticket to another worker.
 
-## Claude and clients without a Codex parent thread ID
+## Claude automatic correlation
+
+For each `description_prefix`, use `<prefix> <short description>` in the
+corresponding Agent call's description. Preserve the prompt, model and agent
+definition. If the description is fixed, leave the recommendation unbound.
+Never reuse a prefix or bind a worker ID for these calls.
+
+Claude Code 2.1.348 writes the description to `agent-<id>.meta.json` beside
+the child transcript. SubagentStop checks the child path, sidechain header,
+session and agent IDs before matching the prefix digest. This relies on a
+local file format. Recheck after CLI changes. Missing or incompatible metadata
+leaves a gap. The prefix is visible in Claude's task list. The observer stores
+only its digest and takes models from child assistant messages.
+
+## Legacy tickets and Codex without a parent thread ID
 
 When the resolver returns `observation`, keep that ticket with this specific
 dispatch. Immediately after spawning, run the following from this skill with
