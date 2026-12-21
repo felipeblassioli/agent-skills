@@ -2,7 +2,7 @@
   "$schema": "./skill-registry.schema.json",
   "skills": {
     "model-recommender": {
-      "version": "0.5.0",
+      "version": "0.5.1",
       "author": "Felipe Blassioli",
       "path": "../claude-plugins/prompt-kit/skills/model-recommender",
       "scope": "global",
