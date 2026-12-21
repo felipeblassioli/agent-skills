@@ -142,9 +142,13 @@ quality equivalence. Synthetic hook tests prove structural checks only. Per-skil
 `evals/evals.json` files specify behavioral cases; their existence is not a passed
 benchmark. Earlier bootstrap results remain in `evals/baselines/`.
 
-The recommendation is to retain a shared decision procedure with separate Claude
-and Codex profiles and runtime instructions, **after a bounded evaluation**.
-Codex packaging, configuration and end-to-end routing are not implemented here.
+Only [model-recommender](skills/model-recommender/SKILL.md) is shared with Codex.
+Install from the repository root with `bash scripts/skill-sync.sh --skill=model-recommender --target=agents`.
+Claude Code continues to load the same directory through prompt-kit. Codex
+requires no Claude profiles. The other three skills and hooks remain Claude-only.
+Run `python3 claude-plugins/prompt-kit/skills/model-recommender/evals/test_resolve.py`
+to check selection from supplied inventories. Live discovery and effective
+execution still require checks in the target client.
 See [portability and evaluation recommendation](docs/portability.md) for the
 capability boundary, representative comparisons and stop conditions. The later
 context-admission/cache project is independent of these corrections.
