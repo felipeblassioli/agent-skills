@@ -51,7 +51,12 @@ Supply `runtime` (`codex` or `claude`), `tier`, `risk` and `models` (live rows
 with exact `id` and optional `efforts` array). See the adapter for other fields.
 For authorized worker recommendations, include the caller's exact skill name
 as `skill` in each resolver input. Run the resolver once per worker in the
-dispatching session. In Codex, pass each returned `task_name` verbatim to
+dispatching session. For runs designed to test model routing, hooks or the
+report itself, include `"observation_scope": "verification"` on every such
+resolver input. Ordinary work (including verifying application tests) defaults
+to `usage`. Do not infer purpose from the skill name or task tier.
+
+In Codex, pass each returned `task_name` verbatim to
 its own `spawn_agent` call. In Claude, when `description_prefix` is returned,
 start that Agent call's `description` with the exact prefix, a space and the
 usual description. Keep it out of the worker prompt. Use each prefix once,

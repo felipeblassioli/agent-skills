@@ -18,6 +18,7 @@ SKILLS = {
     "gcp-error-reporting-nodejs", "bmad-specialist",
 }
 DAY = 86400
+SCOPES = ("usage", "verification", "unclassified")
 
 
 def directory():
@@ -43,6 +44,15 @@ def database():
         CREATE TABLE IF NOT EXISTS routes(
             ticket TEXT PRIMARY KEY, created INTEGER, runtime TEXT, skill TEXT,
             tier TEXT, recommended TEXT, worker TEXT, UNIQUE(runtime, worker));
+        -- Older installed resolvers insert seven positional values into routes.
+        -- Their records stay unclassified until independently identified.
+        CREATE TABLE IF NOT EXISTS route_scopes(
+            ticket TEXT PRIMARY KEY, scope TEXT NOT NULL
+            CHECK(scope IN ('usage', 'verification', 'unclassified')));
+        CREATE TRIGGER IF NOT EXISTS expire_route_scope AFTER DELETE ON routes
+        BEGIN
+            DELETE FROM route_scopes WHERE ticket=OLD.ticket;
+        END;
         CREATE TABLE IF NOT EXISTS evidence(
             runtime TEXT, worker TEXT, model TEXT, seen INTEGER,
             PRIMARY KEY(runtime, worker, model));
@@ -114,6 +124,15 @@ def claude_ticket(event):
     return None
 
 
+def observation_scope(request):
+    # A verification harness may wrap an otherwise ordinary dispatch.
+    labels = (os.getenv("PROMPT_KIT_OBSERVATION_SCOPE", "usage"),
+              request.get("observation_scope", "usage"))
+    if "verification" in labels:
+        return "verification"
+    return "usage" if labels == ("usage", "usage") else "unclassified"
+
+
 def recommend(request, result):
     skill = request.get("skill")
     if not enabled() or skill not in SKILLS or "model" not in result:
@@ -134,6 +153,7 @@ def recommend(request, result):
         db.execute("INSERT INTO routes VALUES(?,?,?,?,?,?,NULL)",
                    (ticket, int(time.time()), request["runtime"], skill,
                     result["tier"], result["model"]))
+        db.execute("INSERT INTO route_scopes VALUES(?,?)", (ticket, observation_scope(request)))
     result[field] = token if field == "observation" else task
 
 
@@ -209,14 +229,26 @@ def observe(runtime, event):
                        [(runtime, worker, model, now) for model in names])
 
 
-def report(days):
+def summary(counts):
+    return dict(recommendations=sum(counts.values()),
+                comparable=counts["match"] + counts["mismatch"], matches=counts["match"])
+
+
+def report(days, scope="usage"):
+    scope_counts = dict.fromkeys(SCOPES, 0)
+    by_runtime = {runtime: collections.Counter() for runtime in ("codex", "claude")}
     counts = collections.Counter()
     with closing(database()) as db, db:
         rows = db.execute("""SELECT r.runtime, skill, tier, recommended, r.worker,
-            GROUP_CONCAT(e.model) FROM routes r LEFT JOIN evidence e
+            GROUP_CONCAT(e.model), COALESCE(s.scope, 'unclassified')
+            FROM routes r LEFT JOIN route_scopes s ON s.ticket=r.ticket
+            LEFT JOIN evidence e
             ON r.runtime=e.runtime AND r.worker=e.worker AND e.seen>=r.created
-            WHERE r.created>=? GROUP BY ticket""", (int(time.time()) - days * DAY,))
-        for runtime, skill, tier, expected, worker, models in rows:
+            WHERE r.created>=? GROUP BY r.ticket""", (int(time.time()) - days * DAY,))
+        for runtime, skill, tier, expected, worker, models, label in rows:
+            scope_counts[label] += 1
+            if scope != "all" and scope != label:
+                continue
             actual = tuple(sorted(models.split(","))) if models else ()
             if not worker:
                 outcome = "unbound"
@@ -226,20 +258,22 @@ def report(days):
                 outcome = "multiple"
             else:
                 outcome = "match" if actual[0] == expected else "mismatch"
-            counts[runtime, skill, tier, expected, actual, outcome] += 1
+            counts[runtime, skill, tier, expected, actual, outcome, label] += 1
+            by_runtime[runtime][outcome] += 1
     totals = collections.Counter()
     groups = []
-    for (runtime, skill, tier, expected, actual, outcome), count in sorted(counts.items()):
+    for (runtime, skill, tier, expected, actual, outcome, label), count in sorted(counts.items()):
         totals[outcome] += count
-        groups.append(dict(runtime=runtime, skill=skill, tier=tier, recommended=expected,
+        groups.append(dict(scope=label, runtime=runtime, skill=skill, tier=tier, recommended=expected,
                            observed=actual, outcome=outcome, workers=count))
-    comparable = totals["match"] + totals["mismatch"]
     seen = {}
     for runtime in ("codex", "claude"):
         heartbeat = directory() / (runtime + ".seen")
         seen[runtime] = int(heartbeat.stat().st_mtime) if heartbeat.exists() else None
-    return dict(enabled=enabled(), last_hook_unix=seen, days=days, recommendations=sum(totals.values()),
-                comparable=comparable, matches=totals["match"], groups=groups)
+    return dict(enabled=enabled(), last_hook_unix=seen, days=days, scope=scope,
+                scope_counts=scope_counts, **summary(totals),
+                by_runtime={key: summary(value) for key, value in by_runtime.items()},
+                groups=groups)
 
 
 def main():
@@ -251,7 +285,10 @@ def main():
     link.add_argument("ticket")
     link.add_argument("agent_id")
     sub.add_parser("hook").add_argument("runtime", choices=["codex", "claude"])
-    sub.add_parser("report").add_argument("--days", type=int, default=30, choices=range(1, 31))
+    view = sub.add_parser("report")
+    view.add_argument("--scope", choices=(*SCOPES, "all"), default="usage",
+                      help="Select recommendations by purpose (default: usage)")
+    view.add_argument("--days", type=int, default=30, choices=range(1, 31))
     args = parser.parse_args()
     if args.action == "hook":
         try:
@@ -264,7 +301,7 @@ def main():
         if enabled():
             bind(args.ticket, args.agent_id)
     elif args.action == "report":
-        print(json.dumps(report(args.days), indent=2))
+        print(json.dumps(report(args.days, args.scope), indent=2))
     elif args.action == "enable":
         directory().mkdir(mode=0o700, parents=True, exist_ok=True)
         (directory() / "enabled").touch(mode=0o600)

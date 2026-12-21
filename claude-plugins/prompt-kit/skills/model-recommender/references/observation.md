@@ -65,7 +65,32 @@ existing report available.
   after upgrading. It reads assistant model IDs from the child transcript at
   stop. A missing transcript or ID leaves a gap. No parent model is substituted.
 
+## Separate routing checks from usage
+
+Label the recommendation before dispatch. To verify routing or observation,
+include `"observation_scope": "verification"` in each resolver input, or
+set `PROMPT_KIT_OBSERVATION_SCOPE=verification` for the resolver process
+in a dedicated harness. For example, with an authorized worker input:
+
+```sh
+PROMPT_KIT_OBSERVATION_SCOPE=verification python3 scripts/resolve.py < worker.json
+```
+
+Either verification label takes precedence. Normal work defaults to `usage`,
+including application test runs via test-verifier. Missing labels from older
+resolvers and invalid values are `unclassified`. Unmarked verification on a
+current resolver counts as usage, so check that the label reaches the resolver.
+Binding and hook processes need no environment changes. A worker keeps the
+purpose of its original recommendation across callbacks.
+
 ## Reading the report
+
+The default report covers `usage`. Add `--scope verification` for routing
+checks, `--scope unclassified` for unknown provenance or `--scope all` to
+audit all groups. Only the selected scope contributes to recommendation,
+comparable and match counts, both overall and in `by_runtime`. The
+`scope_counts` field always includes recommendation counts for all scopes
+in the window. Hook heartbeats describe the runtime across all scopes.
 
 Run `python3 scripts/observe.py report --days 30` for the rolling window in
 days (1–30). `enabled` reflects local opt-in only. `last_hook_unix` is the
@@ -87,7 +112,7 @@ choices and missing skill attribution. This does not measure all delegation,
 actual effort, cost, correctness or quality.
 
 State lives under `${XDG_STATE_HOME:-~/.local/state}/prompt-kit/model-routing/`.
-The SQLite file stores random tickets, timestamps, skill, tier, runtime, model
+The SQLite file stores random tickets, timestamps, scope, skill, tier, runtime, model
 IDs and hashed worker IDs. While a manual ticket awaits binding, same-runtime child
 model evidence may arrive first, including unrelated workers. Unmatched rows
 expire after one day, routes after 30 days, on subsequent database access.
