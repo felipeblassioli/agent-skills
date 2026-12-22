@@ -1,6 +1,6 @@
 # Body file example
 
-A worked `.work/body-pr-<slug>.md` for turbi-guard's three-subsection template,
+A worked `.work/body-pr-<slug>.md` for the bundled three-subsection template,
 shown **after** the step-5 reviewer pass — this is what survives the cut, not a
 first draft. Copy the shape, not the content — every field must reflect *this* PR's
 real evidence (see the **Binding rules** in `SKILL.md`: no fabricated output,

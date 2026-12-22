@@ -26,8 +26,8 @@ as recorded in `metadata.json` and `skill-registry.json` for this skill.
 ### Changed
 
 - Genericized the sibling-repo and workbench sweeps. This repo is public, and the
-  live copy hard-coded four employer-internal repo names, a `~/turbi/` clone root,
-  and a reference to a specific service decommission plan. The sweeps now take
+  live copy hard-coded four employer-internal repo names, a machine-specific clone
+  root, and a reference to a specific service decommission plan. The sweeps now take
   `$WORKSPACE_ROOT` and `$CURRENT_REPO`, which also makes them work for anyone
   whose clones do not live in that one directory. Method, tiers, and guardrails
   are otherwise unchanged.

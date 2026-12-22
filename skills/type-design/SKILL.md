@@ -184,7 +184,7 @@ Each is a *default suspicion*, not a law — the last column is when it's fine.
 - `references/worked-examples.md` — before/after redesigns with the reasoning
   (wire-sentinel leak, boolean blindness, state machine, brand, parse-don't-
   validate, and an over-engineered-type walkback). Read for concrete patterns.
-- `references/house-defaults.md` — the Turbi / `.specify` conventions this skill
+- `references/house-defaults.md` — the `.specify` team conventions this skill
   applies **by default but treats as adjustable** (single nullish, no enums,
   `type` over `interface`, `satisfies` over `as`, `readonly`, brands, `Result<T,E>`
   hybrid, boundary validation via zod). Override any of them *with a stated reason*;
