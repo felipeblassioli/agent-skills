@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostModelRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "async": true,
+            "command": "python3 -B \"$HOME/.agents/skills/model-recommender/scripts/observe.py\" hook codex",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

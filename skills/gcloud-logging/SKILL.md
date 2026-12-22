@@ -7,10 +7,6 @@ description: >-
   tail Firebase Functions output, build Logging filters, parse log entries, or investigate
   GCP service behavior via logs.
 license: MIT
-compatibility:
-  - gcloud CLI installed and authenticated (`gcloud auth list`)
-  - jq installed (used by helper scripts for JSON parsing)
-  - Project ID accessible via `gcloud config get-value project` or passed explicitly
 metadata:
   domain: observability
   cloud: gcp
@@ -20,6 +16,12 @@ disable-model-invocation: true
 
 # Google Cloud Logging — Query & Extract
 
+## Prerequisites
+
+- gcloud CLI installed and authenticated (`gcloud auth list`)
+- jq installed (used by helper scripts for JSON parsing)
+- Project ID accessible via `gcloud config get-value project` or passed explicitly
+
 ## When to use this skill
 
 - Fetching logs from Cloud Run, Firebase Functions, GKE, Compute Engine, or any GCP resource
@@ -28,13 +30,22 @@ disable-model-invocation: true
 - Investigating errors, latency, or unexpected behavior via logs
 - Generating Logs Explorer URLs or deep links
 
-## Delegate to the `log-reader` subagent when sensible
+## Delegate read-only log work
 
-If the `gcp-log-investigation` pack is installed, a companion subagent exists at
-`.cursor/agents/log-reader.md`. It runs in an isolated context and returns a structured
-summary — keeping verbose JSON output out of the main conversation.
+In Codex or Claude, consult `model-recommender` (Claude plugin
+`prompt-kit:model-recommender`) before each authorized dispatch. Only
+on `delegate`, use its recommended model and supported effort where
+permitted. Preserve pins and required history. Without a resolved route,
+stay inline. Assigned workers return evidence without re-delegating.
 
-**Delegate** (use the subagent) when:
+Use recon for a bounded query and execution for iterative trace correlation
+with checkable IDs. Keep causal conclusions in the parent. Give the worker
+a project, resource, time window and result limit. Require redacted evidence,
+filters, truncation and failed queries. In Cursor, use the installed
+`gcp-log-investigation` pack’s `log-reader` if available. Otherwise choose a
+worker with authorized read access.
+
+**Consider delegation** when:
 - The investigation requires multiple iterative queries (discover shape → filter → refine → correlate)
 - You expect more than ~20 log entries — raw JSON would bloat the parent context
 - You need to correlate request logs with application logs via trace IDs
@@ -50,7 +61,7 @@ summary — keeping verbose JSON output out of the main conversation.
 Pass the subagent enough context to work independently:
 
 ```
-/log-reader Investigate 500 errors on Cloud Run service "SERVICE_NAME"
+Investigate 500 errors on Cloud Run service "SERVICE_NAME"
 in project "PROJECT_ID", region us-central1, last 2 hours.
 Look for stack traces and correlate with request logs via trace ID.
 ```

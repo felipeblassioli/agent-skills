@@ -1,97 +1,92 @@
 ---
 name: model-recommender
 description: >-
-  Recommends where work runs and which tier and supported effort it needs, using
-  ~/.claude/model-profiles.md. Use when choosing a model or effort, before
-  delegating through Task/Agent, splitting work into phases, or reassessing a
-  stuck investigation. Handles "which model?", "delegate this?", "escalate?", and
-  "start fresh?". Separates placement from capability and checks Claude model selection.
+  Recommend placement, model and reasoning effort in Codex or Claude Code. Use
+  when choosing a model, before authorized subagent delegation, splitting work
+  into phases, or reassessing a stuck investigation. Handles "delegate this?",
+  "escalate?", "which model?" and "start fresh?".
 ---
 
-# model-recommender
+# Model routing
 
-> **Requires `~/.claude/model-profiles.md`.** If absent or invalid, report the
-> unavailable routing data; never guess a model or prompt posture.
+Give advice only. Never switch models, launch a probe run, authorize delegation
+or expand permissions. Preserve explicit user choices and fixed agent settings.
+Check those choices against live availability instead of substituting a default.
+Apply this procedure independently to each phase.
 
-This is experimental routing advice, not a model switcher or an Agent-call
-interceptor. Read policy and model data from the shared file each invocation.
-A recommendation does not authorize delegation or external actions.
+## Decide placement and capability
 
-## Source of truth
+1. Keep framing, integration, final judgment and context-dependent work in
+   `session`. Consider `delegate` only for separable work with a bounded brief,
+   permitted actions, verifier and expected evidence. Stay inline if recreating
+   context outweighs the benefit. Use `fresh_session` for independent
+   re-derivation when the framing is suspect. Keep the tier unless there is
+   independent evidence to change it.
+2. Classify the work by the weakest capability that can verify the result.
 
-Parse every fenced `yaml` block and merge the top-level mappings. Use:
+   | Tier | Condition |
+   | --- | --- |
+   | recon | Isolated retrieval, summaries, running prescribed checks |
+   | execution | Reversible patterned edits, integration or debugging with a known target and effective verifier |
+   | deliberation | Unclear framing, architecture, adversarial diagnosis, incomplete verification or final judgment |
+   | escalation | Evidenced capability limit, exceptional cost of error or explicit request |
 
-- `routing_rubric.where`, `.tier`, and `.consequence_override`.
-- `execution_signals` (see legacy compatibility below): `.escalate_when`,
-  `.de_escalate_when`, and `.session_lifecycle`.
-- `tier_to_model`, `delegation_aliases`, and the target profile resolved below.
-- **Top-level** `staleness_rule` and `context_cost_rule`; neither is under `meta`.
+3. Set risk to `consequential` for decisions or changes affecting persistent
+   state, published contracts, credentials, concurrency, destructive actions or
+   external side effects. Floor these at deliberation, including after a
+   downgrade. A named test must actually cover the failure. Use `bounded` for
+   isolated reversible work. Flag any explicit choice below the floor.
+4. Read **only the active adapter** for live discovery and effective selection.
+   Use [Codex](references/codex.md) or [Claude Code](references/claude.md).
+   If the runtime is unknown, give placement and tier only.
 
-**Profile compatibility.** If any profile declares `model_id` or
-`delegation_alias`, require both on every profile and resolve exactly one matching
-`model_id`; check its tier and alias. Partial adoption is invalid. If none declares
-these fields, accept the legacy format: resolve the proposed target from
-`tier_to_model` and its unique tier profile as a candidate. Before using its
-settings or prompt posture, verify that the profile key and cited model source
-identify that target. Tier membership alone is not identity proof. If unresolved,
-emit the placement/tier/proposed target but mark profile identity unverified and
-withhold profile-derived effort/settings/posture. Do not invent identity fields.
+## Resolve against live evidence
 
-The `reassess_when` and `reassess` fields may both be absent in legacy files;
-use their `escalate_when` events as **reassessment triggers**, applying step 3
-below. If either new field exists, require both. No shared-file rewrite is needed.
-Parsing or inconsistent bindings remain defects; surrounding prose is no substitute.
+Refresh at the decision point. Use one inventory per account, runtime and
+selection surface. Never borrow the parent's picker for a worker, combine
+catalogs, or infer access from documentation, a profile or a previous run.
 
-## Procedure
+Run `python3 scripts/resolve.py` relative to this skill, passing JSON on stdin.
+Supply `runtime` (`codex` or `claude`), `tier`, `risk` and `models` (live rows
+with exact `id` and optional `efforts` array). See the adapter for other fields.
+For authorized worker recommendations, include the caller's exact skill name
+as `skill` in each resolver input. Run the resolver once per worker in the
+dispatching session. For runs designed to test model routing, hooks or the
+report itself, include `"observation_scope": "verification"` on every such
+resolver input. Ordinary work (including verifying application tests) defaults
+to `usage`. Do not infer purpose from the skill name or task tier.
 
-1. **Placement.** Match `routing_rubric.where`: `session`, `delegate`, or
-   `fresh_session`. Keep this independent of tier. For delegation, establish a
-   bounded contract, verification, permitted actions, context inheritance and
-   expected return. A worker does not automatically have a fresh context; check
-   the harness. Placement-first does not mean placement always saves more money.
-2. **Tier.** Match the work and apply `consequence_override`. Split mixed work by
-   phase. A stateable contract makes lower-tier execution a candidate only when
-   the verifier covers the relevant failures. Preserve an explicit user choice.
-3. **Reassess signals.** A `reassess_when` event prompts investigation, not automatic
-   escalation. Apply `execution_signals.reassess` when present: trace constraint authority,
-   failed checks, evidence gaps and tooling failures before attributing a problem
-   to model capability. Change tier only for evidenced capability limits, the tier
-   rubric/consequence floor, or an explicit user choice. Legacy duration/repetition
-   triggers are not capability evidence. A costly decision may warrant stronger
-   capability up front.
-4. **Profile and effort.** Resolve the profile as above and apply `staleness_rule`.
-   Flag only the unverifiable half (`api_verified` or `prompting_verified`), and
-   withhold unsupported nuances. Choose effort supported by that profile; when
-   `effort_range: none`, emit `not supported` and omit the runtime parameter.
-   Effort names and price/quality trade-offs are not comparable across models.
-5. **Effective target.** Session work, including fresh sessions, resolves through
-   `tier_to_model[tier]`. For advice, use supplied or available definition/schema
-   evidence; otherwise label the selection a proposal and name the runtime check
-   still needed. Before dispatch, check the selected definition, installed schema,
-   relevant defaults and version-specific precedence. If the definition resolves to the intended model, name the
-   definition and keep that selection. Otherwise propose a supported explicit call
-   value from `delegation_aliases[tier]`. Omission may inherit the parent, but does
-   not always do so. If effective resolution is unknown or conflicts with policy,
-   report it unresolved; do not claim a call parameter guarantees the model used.
-   When executed, verify the actual model in available task/usage metadata before
-   attributing usage or savings. Do not start a paid run just to give advice.
-6. **Watch.** Name the observation that would change the decision and what it would
-   trigger: reassessment, a different placement, or a different capability tier.
+In Codex, pass each returned `task_name` verbatim to
+its own `spawn_agent` call. In Claude, when `description_prefix` is returned,
+start that Agent call's `description` with the exact prefix, a space and the
+usual description. Keep it out of the worker prompt. Use each prefix once,
+even in parallel. Both hooks correlate IDs automatically. Never run `bind`
+for these routes. Only a legacy `observation` field requires
+[manual binding](references/observation.md). Never change model choice or permissions to collect data.
 
-## Mid-run
+For a pinned model, check exact membership directly and skip automatic ranking.
+For pinned effort, check support on that model and never silently substitute.
 
-- Suspect framing that warrants independent re-derivation after reassessment → recommend `fresh_session`, preserving the
-  selected tier unless a separate capability reason justifies a change.
-- Evidenced capability limit with useful, trusted context → recommend a higher tier in place.
-- Resolved uncertainty or repetitive remainder → recommend the lowest tier and
-  placement supported by verifier coverage, **reapplying the consequence floor**.
-- If reassessment supports none of these changes, keep the current route and
-  correct the identified premise, evidence or tooling problem. Emit one decision.
-- Before compacting, handing off or restarting, externalize decisions, constraints
-  with their sources, evidence references, open questions and retracted hypotheses.
-  `tailor-to-fable` writes a handoff at the selected tier; its name is not a request
-  to escalate. Permit confirmation, refutation, no additional defect, or an
-  inconclusive result. A fresh context does not guarantee independence or savings.
+Decide placement before calling the resolver. You supply the `delegate`
+verdict. The resolver returns `status: candidate` for a resolved model and
+never returns `delegate`. For an authorized delegation with that verdict,
+use the candidate subject to the active adapter. If effort is absent, omit
+the parameter and report unsupported or unverified as appropriate. On missing
+evidence, invalid input or no suitable candidate, report unresolved and name
+the missing check. Never equate a higher effort with a higher capability tier.
+If already on the strongest available model, say when no upgrade is established.
+Verify actual execution separately in task metadata before attributing usage.
+
+## Reassess
+
+Repeated failures, disputed constraints and elapsed time trigger reassessment.
+Inspect the failed check, constraint authority, tooling and evidence first.
+Correct invented requirements or missing context at the same tier. Escalate in
+place for demonstrated capability gaps with trusted context. For a repetitive
+remainder, reassess verifier coverage and consequences before lowering the tier.
+Before a restart or handoff, record objective, decisions, constraint sources,
+evidence, retracted hypotheses, open questions, allowed actions and return format.
+Allow confirmation, refutation or an inconclusive result.
 
 ## Output
 
@@ -108,6 +103,6 @@ For delegation, `Target` identifies the source of effective selection and whethe
 it is verified configuration, a proposal, or observed execution. Do not equate
 these states. For phased work, emit one compact record per phase.
 
-Use `context_cost_rule` as an experimental hypothesis. Report parent context,
+Treat context savings as a hypothesis. Report parent context,
 all-agent usage, verification/rework and elapsed time separately; retrospective
 list-price repricing is neither measured savings nor an actual subscription bill.

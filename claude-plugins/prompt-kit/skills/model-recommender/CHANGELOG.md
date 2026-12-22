@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.7.0 - 2026-12-21
+
+### Changed
+
+- Default reports to ordinary usage, with per-runtime totals. Separate routing checks and unclassified history. Use `--scope all` for the combined view.
+- Record the purpose at recommendation time for both Claude and Codex. Existing tickets without labels remain unclassified.
+
+## 0.6.1 - 2026-12-21
+
+### Fixed
+
+- Distinguish the caller's delegation decision from a successful resolver result (`candidate`) so authorized dispatches proceed.
+
+## 0.6.0 - 2026-12-21
+
+### Added
+
+- Link Claude recommendations to workers automatically through a single-use Agent description prefix at SubagentStop. Keep manual binding for legacy tickets.
+
+## 0.5.2 - 2026-12-21
+
+### Fixed
+
+- Retain the first model when a legacy worker binding commits during a callback. A later switch now reports `multiple` and stays out of the match rate.
+
+## 0.5.1 - 2026-12-21
+
+### Fixed
+
+- Preserve both model IDs when the first two callbacks for one Codex worker race. Report the worker once as `multiple` and exclude it from the match rate.
+
+## 0.5.0 - 2026-12-21
+
+### Added
+
+- Automatically match parallel Codex workers by parent thread and unique task name. Verify the child ID against completed request evidence.
+
+## 0.4.0 - 2026-12-21
+
+### Added
+
+- Compare worker model recommendations with opt-in local Codex and Claude evidence by exact child ID. Report gaps separately.
+
+## 0.3.0 - 2026-12-21
+
+### Added
+
+- Share placement, consequence and reassessment rules with Codex. Rank candidates from live inventory and omit unsupported effort.
+
+### Changed
+
+- Require verified Claude runtime bindings for selection. Keep profile-only recommendations explicitly unverified.
+
 ## 0.2.1 - 2026-09-09
 
 ### Fixed

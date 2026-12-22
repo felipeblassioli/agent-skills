@@ -8,6 +8,12 @@ as recorded in `metadata.json` (or `assets/metadata.json` / registry) for this s
 
 ## [Unreleased]
 
+## 1.1.0 - 2026-12-21
+
+### Changed
+
+- Separate model-routed runtime discovery from consequential test error submission.
+
 ## [1.0.1] - 2026-03-20
 
 ### Added

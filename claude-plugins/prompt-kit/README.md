@@ -91,6 +91,59 @@ python3 claude-plugins/prompt-kit/hooks/tests/test-model-profiles.py
 The hook accepts an optional file path for isolated validation; SessionStart uses
 the installed default. Tests never modify that installed file or call a model.
 
+## Model nudge (UserPromptSubmit)
+
+Long main sessions dominate spend, and they often keep running on the deliberation
+or escalation tier after the problem is solved. `hooks/model-nudge.py` turns
+`execution_signals.de_escalate_when` into a check at each user prompt. It reads
+the last 8 MiB of the transcript (~0.1 s on a 200 MB transcript) and scores the
+last 30 assistant turns. It fires when the session is on Opus or Fable and all of
+these hold:
+
+- at least 60% of tool calls are edits or shell commands;
+- at least 50% of them hit a file or command already used in the window;
+- a test, build, lint or check command ran;
+- no `AskUserQuestion` or plan mode call appears.
+
+`routing_rubric.consequence_override` vetoes the nudge. Any of these in the last
+100 turns blocks it, whether Claude ran the command or the user did (`!cmd` or the
+submitted prompt): secret-version writes, `kubectl`/`terraform`/`helm` mutations,
+merges, release or workflow dispatch, pushes to `main`, and SQL writes.
+
+When it fires, it adds one ~170-token note. The note asks Claude to check the
+signal against what it knows, then either end its reply with a one-line
+`/model sonnet` suggestion or stay silent. Claude stays silent when it can name
+judgment still pending or the work touches an irreversible step. The hook never
+switches the model. It fires at most once per session: a suggestion the user does
+not take counts as declined. Markers live in
+`${XDG_STATE_HOME:-~/.local/state}/prompt-kit/model-nudge/<session_id>`. Set
+`PROMPT_KIT_MODEL_NUDGE=0` to disable it.
+
+The thresholds come from replaying the same `evaluate()` over real transcripts:
+
+```bash
+python3 claude-plugins/prompt-kit/hooks/model-nudge.py replay --since 2026-11-21   # summary
+python3 claude-plugins/prompt-kit/hooks/model-nudge.py replay --json               # per session
+python3 claude-plugins/prompt-kit/hooks/tests/test-model-nudge.py
+```
+
+For each session, replay reports the first prompt where the rule fires, then the
+remaining turns at the session's model and at Sonnet list prices, including one
+full-prefix cache rewrite for the switch. It assumes Sonnet would take the same
+turns and tokens. That assumption is not verified: the result is a ceiling, not
+a measured saving. Revalidate the thresholds after a price change, a model
+release, or a change in how you work.
+
+## Observe worker models
+
+Enable [local worker observation](skills/model-recommender/references/observation.md)
+to compare recommended models with completed Codex requests and Claude child
+transcripts. The default report shows ordinary usage by runtime. Label routing
+checks with `"observation_scope": "verification"` at resolution and inspect
+them with `python3 scripts/observe.py report --scope verification` from the
+model-recommender skill directory. This optional observer never rewrites calls or emits nudges.
+The existing Claude main-session nudge has its own independent switch.
+
 ## Evidence and provider scope
 
 The transcript analysis in [evidence.md](docs/evidence.md) motivated the policy.
@@ -99,9 +152,13 @@ quality equivalence. Synthetic hook tests prove structural checks only. Per-skil
 `evals/evals.json` files specify behavioral cases; their existence is not a passed
 benchmark. Earlier bootstrap results remain in `evals/baselines/`.
 
-The recommendation is to retain a shared decision procedure with separate Claude
-and Codex profiles and runtime instructions, **after a bounded evaluation**.
-Codex packaging, configuration and end-to-end routing are not implemented here.
+Only [model-recommender](skills/model-recommender/SKILL.md) is shared with Codex.
+Install from the repository root with `bash scripts/skill-sync.sh --skill=model-recommender --target=agents`.
+Claude Code continues to load the same directory through prompt-kit. Codex
+requires no Claude profiles. The other three skills and hooks remain Claude-only.
+Run `python3 claude-plugins/prompt-kit/skills/model-recommender/evals/test_resolve.py`
+to check selection from supplied inventories. Live discovery and effective
+execution still require checks in the target client.
 See [portability and evaluation recommendation](docs/portability.md) for the
 capability boundary, representative comparisons and stop conditions. The later
 context-admission/cache project is independent of these corrections.

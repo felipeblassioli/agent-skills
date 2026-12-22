@@ -1,11 +1,12 @@
 # Portability recommendation
 
-Status: experimental Claude plugin; Codex integration is not implemented.
-Reviewed 2026-09-09. Revisit when adding a provider or changing harness versions.
-Consumer: the prompt-kit maintainer deciding whether to build a Codex adapter.
+As of 2026-12-21 the experimental model-recommender has one source directory
+for Claude Code and Codex. The registry path is relative to skills/. Keep the
+plugin manifest, registry and skill metadata in sync when releasing changes.
+Revisit the adapter when model families or runtime selection rules change.
 
 Keep placement, capability, consequence and verifier coverage as a shared decision
-procedure. Add separate provider profiles and harness instructions for Codex;
+procedure. Keep provider bindings in separate adapters and
 do not translate Claude model tiers, effort defaults or prompt-posture claims
 one-to-one into GPT settings. Use the provider available in the intended work or
 personal environment.
@@ -19,7 +20,7 @@ calibration: general prompting guidance does not validate every rule. Consult
 [Claude model resolution](https://code.claude.com/docs/en/sub-agents#choose-a-model).
 A clean draft, configured model and observed execution are different evidence.
 
-Before building the adapter, run a bounded pilot on representative inventory,
+Before enabling automatic routing, run a bounded pilot on representative inventory,
 mechanical-edit, diagnosis and review tasks with known checks and a consequential
 case whose verifier is incomplete. Pin revisions, instructions, models and runtime.
 Compare the existing workflow with prompt-kit over repeated trials; compare

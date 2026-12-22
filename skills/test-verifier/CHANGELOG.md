@@ -8,6 +8,12 @@ as recorded in `metadata.json` (or `assets/metadata.json` / registry) for this s
 
 ## [Unreleased]
 
+## 1.1.0 - 2026-12-21
+
+### Changed
+
+- Route isolated test runs through model-recommender and support agents without the Cursor companion.
+
 ## [1.0.0] - 2026-03-20
 
 ### Added

@@ -7,9 +7,6 @@ description: >-
   the user asks about Error Reporting, clouderrorreporting.googleapis.com, reporting Node.js
   exceptions, configuring @google-cloud/error-reporting, or formatting logs for Error Reporting.
 license: MIT
-compatibility:
-  - Node.js + npm (when using @google-cloud/error-reporting)
-  - A Google Cloud project with Error Reporting API enabled (when using the client library or APIs)
 metadata:
   domain: observability
   cloud: gcp
@@ -21,6 +18,11 @@ metadata:
 
 This skill helps you decide the right Error Reporting ingestion path (automatic capture vs client
 library vs log formatting), then implement it safely for Node.js apps.
+
+## Prerequisites
+
+- Node.js + npm (when using @google-cloud/error-reporting)
+- A Google Cloud project with Error Reporting API enabled (when using the client library or APIs)
 
 ## Applicability Gate
 
@@ -52,7 +54,14 @@ Do NOT apply when:
 
 ## Procedure
 
-1. **Identify the runtime.** Delegate this to an `explore` subagent to scan the codebase for deployment configs (e.g., `app.yaml`, `Dockerfile`, `functions` framework) to determine if it's Cloud Run, Cloud Run functions, or local dev.
+1. **Identify the runtime.** For broad searches, use read-only recon to
+   locate deployment manifests and entry points. Require file and line
+   evidence distinguishing Cloud Run, Cloud Run functions and local dev.
+   In Codex or Claude, consult `model-recommender` (Claude plugin
+   `prompt-kit:model-recommender`) before each authorized dispatch. Only
+   on `delegate`, use its recommended model and supported effort where
+   permitted. Preserve pins and required history. Without a resolved route,
+   stay inline. Assigned workers return evidence without re-delegating.
 2. **Pick the ingestion path.**
    - Prefer **automatic capture** when your runtime already emits unhandled exceptions to Logging.
    - Use `@google-cloud/error-reporting` when you need **manual reporting**, framework middleware, or
@@ -61,7 +70,10 @@ Do NOT apply when:
      log entry shape.
 3. **Route to the right reference** using the table above (read only what you need).
 4. **Propose the minimal change set.** Output the proposed changes as a strict markdown checklist. Do not include chatty explanations. Keep credentials out of source code.
-5. **Validate safely.** Use a `shell` subagent to generate a test error (in a non-production environment) and confirm it appears in Error Reporting and/or in Cloud Logging with expected payload shape.
+5. **Validate safely.** Keep test error submission in the parent. Treat it
+   as consequential and use only an authorized non-production target.
+   Verify the resulting Error Reporting group or Cloud Logging payload.
+   If no such target is available, report validation as unverified.
 6. **Distinguish HTTP from non-HTTP workloads.** Only populate Error Reporting HTTP context when the
    error belongs to an actual HTTP request/response flow.
 

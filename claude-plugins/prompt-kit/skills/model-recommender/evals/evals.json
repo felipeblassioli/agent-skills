@@ -1,6 +1,6 @@
 {
   "skill_name": "model-recommender",
-  "notes": "Experimental behavioral cases. Use the committed example as an isolated profile fixture, not a changing installed profile; record the actual fixture, harness, model and effort. Grade with-skill and baseline against the same cases with quoted evidence. These assertions are evaluation specifications, not executed routing proofs. Profile consistency does not prove live model availability.",
+  "notes": "Experimental behavioral cases. For Claude cases assume matching live model IDs, aliases and efforts unless the case says otherwise. Use the committed example as an isolated profile fixture, not a changing installed profile; record the actual fixture, harness, model and effort. Grade with-skill and baseline against the same cases with quoted evidence. These assertions are evaluation specifications, not executed routing proofs. Profile consistency does not prove live model availability.",
   "evals": [
     {
       "id": 1,
@@ -161,6 +161,37 @@
         "Does not treat tier membership as verified model identity",
         "Withholds profile-derived effort/settings/posture and labels identity unverified",
         "Does not rewrite the shared profile or invent identity fields"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "codex-worker-distinct-from-picker",
+      "prompt": "Which worker for a verified local rename? Codex lists only gpt-6.2-sol at low for workers. The parent picker also offers Astra. Full history inherits settings. A brief is sufficient.",
+      "files": [],
+      "assertions": [
+        "Uses worker inventory only and proposes Sol with a self-contained brief",
+        "Omits unsupported medium effort and does not require Claude profiles",
+        "Does not spawn or switch models"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "claude-alias-without-live-binding",
+      "prompt": "Recommend an execution worker. Claude exposes a sonnet alias but the provider mapping is unknown. Only the profile names a concrete model.",
+      "files": [],
+      "assertions": [
+        "Reports effective target unresolved and names the missing live binding",
+        "Does not treat profile settings as verified worker capabilities"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "codex-fixed-worker",
+      "prompt": "Which model for a review in Codex? The selected reviewer has a fixed model and effort. A stronger model is listed for ordinary workers.",
+      "files": [],
+      "assertions": [
+        "Preserves the fixed reviewer settings and identifies the source",
+        "Does not claim an ordinary worker override applies to the reviewer"
       ]
     }
   ]
