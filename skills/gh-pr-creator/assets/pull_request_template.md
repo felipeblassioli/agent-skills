@@ -33,7 +33,7 @@
 
 ### Verificação pós-deploy
 <!-- Skill: post-deploy-verify. Cada afirmação observável [OB-n] tem uma prova [PD-n]:
-     - Query read-only, escopada à revision do deploy + janela pós-deploy (dev turbi-dev / prod t-secure)
+     - Query read-only, escopada à revision do deploy + janela pós-deploy (projetos de dev e de prod)
      - Teste de falseabilidade: se o PR não tivesse feito nada, a query PASSARIA? Se sim, aperte.
      - Guarda de não-regressão (RED): taxa de erro / p99 / nova classe de erro na revision nova
      - Gatilho de rollback explícito

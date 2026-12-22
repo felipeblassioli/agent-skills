@@ -212,7 +212,8 @@ Good patterns:
 
 When the repo's template defines `###` subsections inside the `comments` block, fill them
 (they are `###` headings **inside** the parsed `comments` markers — never add new top-level
-`## … <!-- marker -->` sections). turbi-guard defines three, mapped to the verify skills:
+`## … <!-- marker -->` sections). The bundled reference
+template defines three, mapped to the verify skills:
 
 | Subseção | Skill | Preencher com |
 |----------|-------|---------------|

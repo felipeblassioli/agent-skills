@@ -1,4 +1,4 @@
-# House defaults (Turbi / `.specify`)
+# House defaults (`.specify`)
 
 These are the type-*design*-relevant conventions from the team's TS rules. Treat
 them as **defaults, not dogma**: apply them unless there's a reason not to, and
@@ -7,7 +7,7 @@ distilled from `.specify/ts-core-v5.md` — that file is the source of truth for
 full ruleset (including lint/runtime rules this skill deliberately ignores). Only
 the choices that shape *type design* are repeated here.
 
-If you're using this skill outside Turbi, skip this file — the principles in
+If you're using this skill outside that team, skip this file — the principles in
 SKILL.md stand alone.
 
 ## Absence & nullish

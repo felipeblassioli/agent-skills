@@ -23,7 +23,7 @@ as recorded in `metadata.json` (or `assets/metadata.json` / registry) for this s
   markers are load-bearing, HTML comments don't nest, the `assets/` reference copy drifts
   (read the repo's live template at runtime), and the fabrication/human-box traps
   (cross-linked to Binding rules) — each as trap + correct action + where-to-check.
-- **Stricter alignment with the turbi-guard verify skills** (`pre-merge-verify` /
+- **Stricter alignment with the companion verify skills** (`pre-merge-verify` /
   `post-deploy-verify`). The authoring skill now encodes, as hard rules, the same
   falsifiability bar those skills enforce at run time — previously it lived only in the
   template's vanishing HTML comments:
@@ -81,12 +81,12 @@ as recorded in `metadata.json` (or `assets/metadata.json` / registry) for this s
   now points to it.
 
 - Comentários guidance now documents filling the repo template's `###` subsections
-  (turbi-guard: **Autoria e rigor** / **Risco antes do merge** / **Verificação pós-deploy**),
+  (for example **Autoria e rigor** / **Risco antes do merge** / **Verificação pós-deploy**),
   with a subsection→skill map; body example dogfoods all three (incl. the N/A pós-deploy path).
 - `Por que?` now demands the concrete failure/observed behaviour, not a vague "improving X".
 - Strengthened the reference-copy note: always read the repo's live template at runtime;
   `assets/pull_request_template.md` is a fallback that may lag. Refreshed that copy to the
-  three-subsection shape. (turbiteam/turbi-guard #508/#509.)
+  three-subsection shape.
 
 ## [1.0.0] - 2026-03-20
 
