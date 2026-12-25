@@ -10,7 +10,7 @@ as recorded in `metadata.json` (or `assets/metadata.json` / registry) for this s
 
 ### Changed
 
-- Use the target repository's template directly. Remove the mandatory writing pass, bundled template and worked example so repository-specific sections stay authoritative.
+- Respect repository sections and any markers enforced by a default-branch or organization template. Remove the mandatory writing pass, bundled template and worked example so repository-specific sections stay authoritative.
 - Keep evidence, authorship and pending review explicit when a description check rejects unchecked boxes.
 
 ## 1.1.0 - 2026-08-26

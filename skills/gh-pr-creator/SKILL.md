@@ -5,7 +5,9 @@ description: Draft, open or update GitHub pull requests with gh for repositories
 
 # GitHub pull requests
 
-Use the target repository's live `.github/pull_request_template.md`. Preserve each `:init` / `:end` pair once, in order, and put the text between the markers. Keep at least 10 characters of meaningful text in each `:init:required` section. HTML comments cannot nest. Keep the repository's sections and any existing reviewer-owned content.
+Keep the repository's PR sections and reviewer-owned content. CI may take its markers from the default branch or the organization's `.github` template even when the working branch has its own template. Put missing required markers on equivalent sections.
+
+Preserve each marker pair once. Write between `:init` and `:end`, with at least 10 meaningful characters in each `:init:required` section. HTML comments cannot nest.
 
 Write in Brazilian Portuguese, without hard-wrapping prose. Explain what goes wrong, the behavior that changes, and any decision a reviewer needs to challenge. Omit what the diff already shows.
 
