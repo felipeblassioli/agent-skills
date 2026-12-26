@@ -162,8 +162,8 @@ if [[ ${#RECOMMENDED[@]} -eq 0 && ${#FILES[@]} -gt 0 && ${#UNMAPPED[@]} -lt ${#F
 fi
 
 # ── Emit JSON ─────────────────────────────────────────────────────────────────
-REC_JSON=$(printf '%s\n' "${RECOMMENDED[@]}" | jq -R . | jq -s .)
-SKIP_JSON=$(printf '%s\n' "${SKIPPED[@]:-}" | jq -s 'map(select(. != "") | fromjson)')
+REC_JSON=$(printf '%s\n' "${RECOMMENDED[@]:-}" | jq -R 'select(. != "")' | jq -s .)
+SKIP_JSON=$(printf '%s\n' "${SKIPPED[@]:-}" | jq -s .)
 FILES_JSON=$(printf '%s\n' "${FILES[@]}" | jq -R . | jq -s .)
 UNMAP_JSON=$(printf '%s\n' "${UNMAPPED[@]:-}" | jq -R 'select(. != "")' | jq -s .)
 

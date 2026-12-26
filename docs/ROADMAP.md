@@ -133,7 +133,7 @@ Legend — **action:** `promote` (audit → graduate to the group-plugin) ·
 ### 1 · `dev-reference` (Phase 2)
 | Candidate | loc | Action |
 |---|---|---|
-| `go-package-documentation`, `ts-module-documentation` | registry | promote |
+| `go-package-documentation` | registry | promote |
 | `otel-collector`, `otel-instrumentation`, `otel-ottl`, `otel-semantic-conventions` | registry | promote |
 | `react-best-practices`, `react-native-skills`, `composition-patterns` | registry | promote |
 | `kysely-typescript`, `esm-typescript`, `deno-production-practices`, `hono-htmx-server` | registry | promote |

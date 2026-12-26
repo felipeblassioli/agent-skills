@@ -1,10 +1,6 @@
 # Tier Command Matrix
 
-Quick reference for all 8 test tiers in a layered backend workspace. Derived from
-`docs/ADR/ADR-0002-multi-tier-testing-and-coverage-merging.md` and
-`functions/package.json`.
-
-All npm scripts run from the `functions/` directory.
+Reference for the original layered backend workspace. Check the target checkout's npm scripts, Jest configs, and prerequisites before using this matrix. In the original layout, commands run from `functions/`.
 
 ## Instrumentable tiers (produce coverage)
 

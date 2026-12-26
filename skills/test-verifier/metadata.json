@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "felipeblassioli",
-  "date": "2026-12-21",
-  "abstract": "Select and run relevant test tiers and report failures, coverage and verification gaps."
+  "date": "2026-12-26",
+  "abstract": "Verify Node or Jest changes across test tiers when tier selection, prerequisites, or combined coverage need judgment."
 }

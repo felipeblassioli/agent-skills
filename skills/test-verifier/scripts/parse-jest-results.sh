@@ -78,7 +78,7 @@ JQ_EXPR='
   suites_passed: .numPassedTestSuites,
   suites_failed: .numFailedTestSuites,
   duration_ms: (
-    if .testResults then
+    if (.testResults | length) > 0 then
       ([.testResults[].endTime] | max) - .startTime
     else
       0
