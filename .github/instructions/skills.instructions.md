@@ -28,7 +28,7 @@ Mirror the checks from `packs/cursor-skill-studio/skills/skill-studio-write/scri
 - `SKILL.md` approaching or exceeding the 500-line limit
 - secrets, credentials, or unsafe instructions in skill content
 
-For standard skills, prefer structures like `skills/kysely-typescript/SKILL.md`: an applicability gate, direct routing table, short procedure, and confirmation policy for risky actions.
+Check whether the skill adds knowledge, tooling, or a constraint that would materially change the outcome. Require confirmation only where authorization or the owning workflow calls for it.
 
 In PR review, ask for evidence when it is missing. For skill additions or substantial rewrites, expect validation such as:
 - `bash packs/cursor-skill-studio/skills/skill-studio-write/scripts/validate-skill.sh skills/<name>`
