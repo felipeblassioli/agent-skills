@@ -106,7 +106,6 @@ explicitly promoted to the root registry.
 | `hono-htmx-server` | 1.0.0 | cursor, agents | Building or reviewing server-side HTMX applications with Hono. |
 | `kysely-typescript` | 1.0.0 | cursor, agents | Designing schemas, migrations, and type-safe SQL queries with Kysely. |
 | `nx-monorepo` | 2.0.0 | cursor | Scaffolding or maintaining Nx TypeScript monorepos. |
-| `ts-module-documentation` | 1.0.0 | cursor | Documenting public TypeScript modules, functions, variables, and types. |
 | `typescript-error-handling` | 1.0.1 | cursor, agents | Choosing typed domain errors, result types, and robust recovery patterns in TypeScript. |
 | `typescript-quality` | 1.0.0 | cursor | Applying TypeScript quality patterns for clients, validation, errors, logging, tracing, and PII redaction. |
 
@@ -116,7 +115,7 @@ explicitly promoted to the root registry.
 | --- | --- | --- | --- |
 | `hurl-testing` | 1.0.0 | cursor, agents | Writing and executing Hurl HTTP request tests safely. |
 | `tdd-classicist` | 1.0.0 | cursor | Applying classicist TDD, test-double taxonomy, and test pyramid strategy. |
-| `test-verifier` | 1.0.0 | cursor | Verifying working-tree changes against a multi-tier test pyramid. |
+| `test-verifier` | 1.2.0 | cursor, agents, claude | Verifying Node/Jest changes across test tiers and reporting coverage and verification gaps. |
 | `typescript-testing-organization` | 1.0.0 | cursor | Naming and organizing TypeScript tests by tier and suffix policy. |
 | `vitest-monorepo` | 1.0.0 | cursor | Configuring Vitest discovery and workspace behavior in monorepos. |
 

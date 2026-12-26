@@ -198,20 +198,6 @@
       ],
       "description": "TypeScript test file suffixes, layout, and tier-suffix policy"
     },
-    "ts-module-documentation": {
-      "version": "1.0.0",
-      "author": "felipeblassioli",
-      "scope": "global",
-      "targets": [
-        "cursor"
-      ],
-      "tags": [
-        "typescript",
-        "documentation",
-        "jsdoc"
-      ],
-      "description": "Ensure TypeScript modules and public exports are documented with clear JSDoc purpose and API details."
-    },
     "typescript-error-handling": {
       "version": "1.0.1",
       "author": "felipeblassioli",
@@ -390,7 +376,7 @@
       "description": "Create and update GitHub pull requests using gh CLI for repositories that use a `.github/pull_request_template.md` with comment markers. PRs are written in Brazilian Portuguese and use `.work/` staging files for the body."
     },
     "test-verifier": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
@@ -404,7 +390,7 @@
         "coverage",
         "multi-tier"
       ],
-      "description": ""
+      "description": "Verify Node or Jest changes across test tiers when tier selection, prerequisites, or combined coverage need judgment."
     },
     "hurl-testing": {
       "version": "1.0.0",
@@ -621,7 +607,7 @@
       "description": "Design and audit TypeScript types as a modeling discipline — make illegal states unrepresentable, encode domain truth, and return a designed type with rejected alternatives or principle-grounded audit findings. Not a lint pass."
     },
     "artifact-catalog": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
@@ -635,7 +621,7 @@
         "artifacts",
         "audit"
       ],
-      "description": "Keep a personal cross-repo artifact index current and route each artifact to where it belongs — commit, convert, attach, cross, or discard — by lifespan rather than format. Mode A files one artifact idempotently; Mode B sweeps repos, the personal workbench branch, and published artifacts, then diffs against the master."
+      "description": "Look up, file, or reconcile entries in a personal cross-repo artifact catalog when asked."
     },
     "worktree-disk-gc": {
       "version": "1.0.0",
@@ -672,7 +658,7 @@
       "description": "Rewrite a PR body around what a reviewer actually needs by applying one deletion test to every paragraph, bullet, row and proof, then rewriting what survives from the final understanding of the change rather than the investigation chronology. Preserves required template sections, markers and language; keeps correctness-bearing nuance and honest gaps."
     },
     "do-pragmatically-deliver": {
-      "version": "0.2.1",
+      "version": "0.2.2",
       "author": "felipeblassioli",
       "scope": "global",
       "targets": [
@@ -687,7 +673,7 @@
         "reconciliation",
         "planning"
       ],
-      "description": "Own an epic end to end and autonomously deliver it in verifiable slices, starting by reconciling the epic against work that already landed, is in flight, or was superseded. Use when someone hands over an epic/initiative/multi-story GitHub issue and wants progress rather than a plan to approve."
+      "description": "Deliver or resume a cross-story epic by checking landed, in-flight, and superseded work before choosing a verifiable slice."
     },
     "dr": {
       "version": "0.1.0",

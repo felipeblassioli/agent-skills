@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 - 2026-12-26
+
+- Kept live epic reconciliation and fresh-worktree verification. Epic delivery leaves tracker mutations subject to their own authorization.
+
 ## 0.2.1 — August 2026
 
 - Verification isolation: added the install *cost* alongside the resolution check.
